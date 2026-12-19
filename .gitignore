@@ -1,0 +1,5 @@
+node_modules
+*.tsbuildinfo
+.vite
+.DS_Store
+coverage

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "pm-cockpit",
+  "name": "PM Cockpit",
+  "version": "1.0.0",
+  "entry": "plugin.js",
+  "styleMode": "shadow",
+  "minHostVersion": "0.4.0",
+  "permissions": {
+    "storage": true
+  }
+}
