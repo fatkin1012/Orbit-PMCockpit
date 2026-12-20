@@ -64,6 +64,25 @@
 - [ ] 複製、下載 `.md`、列印可用
 - [ ] 報告頂部有 project name / week range / generated date
 
+## 08 — Onboarding guide + RAG legend + tab hints
+
+**What**：首次開啟 5 步 guide（存在 `ui` key）、每個 tab 一句說明、RAG legend。
+**Blocked by**：07
+**Acceptance**
+- [ ] 第一次開自動彈 guide；跳過或完成後不再自動彈
+- [ ] 「⋯」→ 使用指南可以重看
+- [ ] 每個 tab 有 hint；RAG legend 顯示 🟢🟡🔴 定義
+
+## 09 — UI 簡化（hover actions + ⋯ menu + title edit）
+
+**What**：✎/✕ hover 才見；匯出／匯入／threshold 收埋入「⋯」；project 名 click 才改。
+**Blocked by**：08
+**Acceptance**
+- [ ] hover flow/stage 名或 RAID row 才出現操作按鈕（touch 裝置保持可見）
+- [ ] header「⋯」有使用指南／匯出 JSON／匯入 JSON
+- [ ] Gates「⋯」有 threshold 設定
+- [ ] project 名平時係標題，click 變 input，blur/Enter 完成
+
 ## 07 — JSON Export/Import + Docs
 
 **What**：Header 匯出／匯入 JSON；匯入 replace + 確認；README、SPEC、TICKETS。

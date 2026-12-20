@@ -1,152 +1,152 @@
-import e, { useState as y, useRef as U, useEffect as Y, useMemo as ne } from "react";
-import { createRoot as ge } from "react-dom/client";
-function fe(t = /* @__PURE__ */ new Date()) {
-  const n = t.getFullYear(), r = String(t.getMonth() + 1).padStart(2, "0"), o = String(t.getDate()).padStart(2, "0");
-  return `${n}-${r}-${o}`;
+import e, { useState as N, useRef as G, useEffect as W, useMemo as se } from "react";
+import { createRoot as Se } from "react-dom/client";
+function Ae(t = /* @__PURE__ */ new Date()) {
+  const n = t.getFullYear(), a = String(t.getMonth() + 1).padStart(2, "0"), r = String(t.getDate()).padStart(2, "0");
+  return `${n}-${a}-${r}`;
 }
-function z(t) {
-  const [n, r, o] = t.split("-").map((i) => Number(i));
-  return Date.UTC(n || 1970, (r || 1) - 1, o || 1);
+function F(t) {
+  const [n, a, r] = t.split("-").map((l) => Number(l));
+  return Date.UTC(n || 1970, (a || 1) - 1, r || 1);
 }
-function O(t, n) {
-  return Math.round((z(n) - z(t)) / 864e5);
+function P(t, n) {
+  return Math.round((F(n) - F(t)) / 864e5);
 }
-function ae(t, n, r, o = 7) {
+function me(t, n, a, r = 7) {
   if (t === "done") return "green";
   if (t === "blocked") return "red";
   if (t === "at_risk") return "amber";
   if (n) {
-    const i = O(n, r);
-    if (i > 0)
-      return i > o ? "red" : "amber";
+    const l = P(n, a);
+    if (l > 0)
+      return l > r ? "red" : "amber";
   }
   return "green";
 }
-function re(t, n, r = 7) {
-  return ae(t.status, t.date, n, r);
+function de(t, n, a = 7) {
+  return me(t.status, t.date, n, a);
 }
-function W(t, n, r = 7) {
-  return ae(t.status, t.date, n, r);
+function X(t, n, a = 7) {
+  return me(t.status, t.date, n, a);
 }
-const H = { green: 1, amber: 2, red: 3 };
-function K(t) {
-  return t.length === 0 ? "green" : t.reduce((n, r) => H[r] > H[n] ? r : n, "green");
+const te = { green: 1, amber: 2, red: 3 };
+function ne(t) {
+  return t.length === 0 ? "green" : t.reduce((n, a) => te[a] > te[n] ? a : n, "green");
 }
-function oe(t, n, r = t.ragThresholdDays) {
-  return t.gates.length > 0 ? K(t.gates.map((o) => W(o, n, r))) : K(t.cells.map((o) => re(o, n, r)));
+function ue(t, n, a = t.ragThresholdDays) {
+  return t.gates.length > 0 ? ne(t.gates.map((r) => X(r, n, a))) : ne(t.cells.map((r) => de(r, n, a)));
 }
-const le = "pm-cockpit", _ = `plugin-${le}`, F = "state", V = "1.0.0", J = {
+const ge = "pm-cockpit", L = `plugin-${ge}`, J = "state", Y = "1.0.0", ae = "ui", Z = {
   not_started: "未開始",
   on_track: "進行中",
   at_risk: "有風險",
   blocked: "阻塞",
   done: "完成"
-}, G = {
+}, B = {
   green: "🟢",
   amber: "🟡",
   red: "🔴"
-}, be = {
+}, Re = {
   green: "Green",
   amber: "Amber",
   red: "Red"
-}, L = {
+}, V = {
   risk: "風險",
   assumption: "假設",
   issue: "問題",
   dependency: "依賴"
-}, I = {
+}, O = {
   open: "開放",
   in_progress: "處理中",
   mitigated: "已緩解",
   closed: "已關閉"
-}, ie = ["not_started", "on_track", "at_risk", "blocked", "done"], pe = ["risk", "assumption", "issue", "dependency"], ce = ["open", "in_progress", "mitigated", "closed"];
-function he(t) {
-  const n = new Date(t), r = n.getUTCFullYear(), o = String(n.getUTCMonth() + 1).padStart(2, "0"), i = String(n.getUTCDate()).padStart(2, "0");
-  return `${r}-${o}-${i}`;
+}, fe = ["not_started", "on_track", "at_risk", "blocked", "done"], be = ["risk", "assumption", "issue", "dependency"], xe = ["open", "in_progress", "mitigated", "closed"];
+function Ce(t) {
+  const n = new Date(t), a = n.getUTCFullYear(), r = String(n.getUTCMonth() + 1).padStart(2, "0"), l = String(n.getUTCDate()).padStart(2, "0");
+  return `${a}-${r}-${l}`;
 }
-function M(t, n) {
-  return he(z(t) + n * 864e5);
-}
-function P(t) {
-  const r = (new Date(z(t)).getUTCDay() + 6) % 7;
-  return M(t, -r);
-}
-function se(t) {
-  const n = P(t);
-  return { start: n, end: M(n, 6) };
-}
-function R(t) {
-  return Math.max(1, Math.min(5, t.impact)) * Math.max(1, Math.min(5, t.probability));
-}
-function me(t, n = 5) {
-  return t.filter((r) => r.type === "risk" && (r.status === "open" || r.status === "in_progress")).slice().sort((r, o) => R(o) - R(r)).slice(0, n);
-}
-function xe(t) {
-  return t ? t.slice(0, 10) : "";
-}
-function j(t, n, r) {
-  const o = xe(t);
-  return o !== "" && o >= n && o <= r;
+function j(t, n) {
+  return Ce(F(t) + n * 864e5);
 }
 function q(t) {
-  return `${G[t]} ${be[t]}`;
+  const a = (new Date(F(t)).getUTCDay() + 6) % 7;
+  return j(t, -a);
 }
-function Ee(t, n, r = (/* @__PURE__ */ new Date()).toISOString()) {
-  const { start: o, end: i } = se(n), b = M(i, 1), s = M(b, 6), E = i, w = oe(t, E, t.ragThresholdDays), u = new Map(t.flows.map((l) => [l.id, l.name])), h = new Map(t.stages.map((l) => [l.id, l.name])), c = [];
-  c.push("# PM Cockpit — Weekly Status"), c.push(""), c.push(`**Project:** ${t.projectName}`), c.push(`**Week:** ${o} – ${i}`), c.push(`**Generated:** ${r.slice(0, 10)}`), c.push(""), c.push(`## Overall RAG: ${q(w)}`), c.push(""), c.push("## Milestones"), c.push(""), c.push("| Gate | Planned | Days | RAG | Checklist |"), c.push("| --- | --- | --- | --- | --- |");
-  for (const l of t.gates) {
-    const a = O(E, l.date), d = a >= 0 ? `+${a}` : `${a} (overdue)`, k = l.items.filter((S) => S.done).length;
-    c.push(
-      `| ${l.name} | ${l.date || "—"} | ${d} | ${q(
-        W(l, E, t.ragThresholdDays)
-      )} | ${k}/${l.items.length} |`
+function he(t) {
+  const n = q(t);
+  return { start: n, end: j(n, 6) };
+}
+function $(t) {
+  return Math.max(1, Math.min(5, t.impact)) * Math.max(1, Math.min(5, t.probability));
+}
+function ke(t, n = 5) {
+  return t.filter((a) => a.type === "risk" && (a.status === "open" || a.status === "in_progress")).slice().sort((a, r) => $(r) - $(a)).slice(0, n);
+}
+function $e(t) {
+  return t ? t.slice(0, 10) : "";
+}
+function H(t, n, a) {
+  const r = $e(t);
+  return r !== "" && r >= n && r <= a;
+}
+function re(t) {
+  return `${B[t]} ${Re[t]}`;
+}
+function De(t, n, a = (/* @__PURE__ */ new Date()).toISOString()) {
+  const { start: r, end: l } = he(n), b = j(l, 1), c = j(b, 6), E = l, y = ue(t, E, t.ragThresholdDays), d = new Map(t.flows.map((o) => [o.id, o.name])), k = new Map(t.stages.map((o) => [o.id, o.name])), s = [];
+  s.push("# PM Cockpit — Weekly Status"), s.push(""), s.push(`**Project:** ${t.projectName}`), s.push(`**Week:** ${r} – ${l}`), s.push(`**Generated:** ${a.slice(0, 10)}`), s.push(""), s.push(`## Overall RAG: ${re(y)}`), s.push(""), s.push("## Milestones"), s.push(""), s.push("| Gate | Planned | Days | RAG | Checklist |"), s.push("| --- | --- | --- | --- | --- |");
+  for (const o of t.gates) {
+    const i = P(E, o.date), u = i >= 0 ? `+${i}` : `${i} (overdue)`, v = o.items.filter((D) => D.done).length;
+    s.push(
+      `| ${o.name} | ${o.date || "—"} | ${u} | ${re(
+        X(o, E, t.ragThresholdDays)
+      )} | ${v}/${o.items.length} |`
     );
   }
-  t.gates.length === 0 && c.push("| — | — | — | — | — |"), c.push("");
-  const m = t.cells.filter((l) => j(l.completedAt, o, i));
-  if (c.push("## Done this week"), c.push(""), m.length === 0 && !t.raids.some((l) => j(l.closedAt, o, i)))
-    c.push("- (none)");
+  t.gates.length === 0 && s.push("| — | — | — | — | — |"), s.push("");
+  const m = t.cells.filter((o) => H(o.completedAt, r, l));
+  if (s.push("## Done this week"), s.push(""), m.length === 0 && !t.raids.some((o) => H(o.closedAt, r, l)))
+    s.push("- (none)");
   else {
-    for (const l of m) {
-      const a = l.owner ? ` — ${l.owner}` : "";
-      c.push(`- ${u.get(l.flowId) ?? l.flowId} / ${h.get(l.stageId) ?? l.stageId}${a}`);
+    for (const o of m) {
+      const i = o.owner ? ` — ${o.owner}` : "";
+      s.push(`- ${d.get(o.flowId) ?? o.flowId} / ${k.get(o.stageId) ?? o.stageId}${i}`);
     }
-    for (const l of t.raids.filter((a) => j(a.closedAt, o, i)))
-      c.push(`- RAID closed: ${l.title}`);
+    for (const o of t.raids.filter((i) => H(i.closedAt, r, l)))
+      s.push(`- RAID closed: ${o.title}`);
   }
-  c.push(""), c.push("## Next week"), c.push("");
+  s.push(""), s.push("## Next week"), s.push("");
   const g = t.cells.filter(
-    (l) => l.status !== "done" && l.date && l.date >= b && l.date <= s
-  ), f = t.gates.filter((l) => l.date >= b && l.date <= s);
+    (o) => o.status !== "done" && o.date && o.date >= b && o.date <= c
+  ), f = t.gates.filter((o) => o.date >= b && o.date <= c);
   if (g.length === 0 && f.length === 0)
-    c.push("- (none)");
+    s.push("- (none)");
   else {
-    for (const l of g) {
-      const a = l.owner ? ` — ${l.owner}` : "";
-      c.push(
-        `- ${u.get(l.flowId) ?? l.flowId} / ${h.get(l.stageId) ?? l.stageId} (due ${l.date})${a}`
+    for (const o of g) {
+      const i = o.owner ? ` — ${o.owner}` : "";
+      s.push(
+        `- ${d.get(o.flowId) ?? o.flowId} / ${k.get(o.stageId) ?? o.stageId} (due ${o.date})${i}`
       );
     }
-    for (const l of f)
-      c.push(`- Gate: ${l.name} (${l.date})`);
+    for (const o of f)
+      s.push(`- Gate: ${o.name} (${o.date})`);
   }
-  if (c.push(""), c.push("## Decisions needed"), c.push(""), t.decisions.length === 0)
-    c.push("- (none)");
+  if (s.push(""), s.push("## Decisions needed"), s.push(""), t.decisions.length === 0)
+    s.push("- (none)");
   else
-    for (const l of t.decisions) {
-      const a = [l.owner, l.dueDate ? `due ${l.dueDate}` : ""].filter(Boolean).join(", ");
-      c.push(`- [ ] ${l.text}${a ? ` (${a})` : ""}`);
+    for (const o of t.decisions) {
+      const i = [o.owner, o.dueDate ? `due ${o.dueDate}` : ""].filter(Boolean).join(", ");
+      s.push(`- [ ] ${o.text}${i ? ` (${i})` : ""}`);
     }
-  c.push("");
-  const p = me(t.raids, 5);
-  return c.push("## Top 5 risks"), c.push(""), p.length === 0 ? c.push("(none)") : (c.push("| # | Risk | Score | Owner | Response |"), c.push("| --- | --- | --- | --- | --- |"), p.forEach((l, a) => {
-    c.push(
-      `| ${a + 1} | ${l.title || "(untitled)"} | ${R(l)} | ${l.owner || "—"} | ${l.response || "—"} |`
+  s.push("");
+  const p = ke(t.raids, 5);
+  return s.push("## Top 5 risks"), s.push(""), p.length === 0 ? s.push("(none)") : (s.push("| # | Risk | Score | Owner | Response |"), s.push("| --- | --- | --- | --- | --- |"), p.forEach((o, i) => {
+    s.push(
+      `| ${i + 1} | ${o.title || "(untitled)"} | ${$(o)} | ${o.owner || "—"} | ${o.response || "—"} |`
     );
-  })), c.push(""), c.join(`
+  })), s.push(""), s.join(`
 `);
 }
-const Q = [
+const oe = [
   { id: "outbound", name: "Outbound" },
   { id: "inbound", name: "Inbound" },
   { id: "refund", name: "Refund / Return" },
@@ -155,24 +155,24 @@ const Q = [
   { id: "rf", name: "RF / Label" },
   { id: "training", name: "Training" },
   { id: "cutover", name: "Cutover" }
-], X = [
+], ie = [
   { id: "design", name: "Design" },
   { id: "config", name: "Config" },
   { id: "sit", name: "SIT" },
   { id: "uat", name: "UAT" },
   { id: "signoff", name: "Sign-off" }
 ];
-function C(t, n) {
-  return n.map((r, o) => ({ id: `${t}-${o + 1}`, text: r, done: !1 }));
+function I(t, n) {
+  return n.map((a, r) => ({ id: `${t}-${r + 1}`, text: a, done: !1 }));
 }
-const ke = [
+const Ie = [
   {
     id: "g1",
     name: "G1 Design freeze",
     date: "2026-12-31",
     status: "on_track",
     updatedAt: "",
-    items: C("g1", [
+    items: I("g1", [
       "Outbound design signed off",
       "Inbound design signed off",
       "Refund / Return design signed off",
@@ -187,7 +187,7 @@ const ke = [
     date: "2027-01-10",
     status: "not_started",
     updatedAt: "",
-    items: C("g2", [
+    items: I("g2", [
       "UAT environment configured & smoke tested",
       "Test data loaded",
       "UAT test cases / scripts reviewed",
@@ -201,7 +201,7 @@ const ke = [
     date: "2027-01-31",
     status: "not_started",
     updatedAt: "",
-    items: C("g3", [
+    items: I("g3", [
       "All UAT test cases executed",
       "Critical / High defects closed or accepted",
       "Business sign-off obtained",
@@ -214,7 +214,7 @@ const ke = [
     date: "2027-02-02",
     status: "not_started",
     updatedAt: "",
-    items: C("g4", [
+    items: I("g4", [
       "Cutover plan approved",
       "Rollback plan tested",
       "Data migration rehearsal passed",
@@ -228,7 +228,7 @@ const ke = [
     date: "2027-02-15",
     status: "not_started",
     updatedAt: "",
-    items: C("g5", [
+    items: I("g5", [
       "Production cutover completed",
       "Post-go-live verification passed",
       "Hypercare started",
@@ -236,67 +236,67 @@ const ke = [
     ])
   }
 ];
-function we(t, n) {
+function Te(t, n) {
   return t === "outbound" ? ["design", "config", "sit", "uat"].includes(n) ? "done" : "not_started" : (t === "inbound" || t === "refund") && n === "design" ? "on_track" : "not_started";
 }
-function Z(t = (/* @__PURE__ */ new Date()).toISOString()) {
+function le(t = (/* @__PURE__ */ new Date()).toISOString()) {
   const n = [];
-  for (const i of Q)
-    for (const b of X) {
-      const s = we(i.id, b.id);
+  for (const l of oe)
+    for (const b of ie) {
+      const c = Te(l.id, b.id);
       n.push({
-        flowId: i.id,
+        flowId: l.id,
         stageId: b.id,
-        status: s,
+        status: c,
         owner: "",
         date: "",
         note: "",
-        completedAt: s === "done" ? t : null,
+        completedAt: c === "done" ? t : null,
         updatedAt: t
       });
     }
-  const r = [], o = [];
+  const a = [], r = [];
   return {
     schemaVersion: 1,
     projectName: "EWM Upgrade — MARC → SAP EWM",
-    flows: Q.map((i) => ({ ...i })),
-    stages: X.map((i) => ({ ...i })),
+    flows: oe.map((l) => ({ ...l })),
+    stages: ie.map((l) => ({ ...l })),
     cells: n,
-    gates: ke.map((i) => ({
-      ...i,
+    gates: Ie.map((l) => ({
+      ...l,
       updatedAt: t,
-      items: i.items.map((b) => ({ ...b }))
+      items: l.items.map((b) => ({ ...b }))
     })),
-    raids: r,
-    decisions: o,
+    raids: a,
+    decisions: r,
     ragThresholdDays: 7,
     updatedAt: t
   };
 }
-const ye = ["not_started", "on_track", "at_risk", "blocked", "done"], ve = ["risk", "assumption", "issue", "dependency"], Ne = ["open", "in_progress", "mitigated", "closed"];
-function v(t) {
+const ze = ["not_started", "on_track", "at_risk", "blocked", "done"], _e = ["risk", "assumption", "issue", "dependency"], Ge = ["open", "in_progress", "mitigated", "closed"];
+function S(t) {
   return typeof t == "object" && t !== null && !Array.isArray(t);
 }
-function x(t, n = "") {
+function h(t, n = "") {
   return typeof t == "string" ? t : n;
 }
-function de(t) {
-  return ye.includes(t) ? t : "not_started";
+function Ee(t) {
+  return ze.includes(t) ? t : "not_started";
 }
-function Se(t) {
-  return ve.includes(t) ? t : "risk";
+function Me(t) {
+  return _e.includes(t) ? t : "risk";
 }
-function Ae(t) {
-  return Ne.includes(t) ? t : "open";
+function Oe(t) {
+  return Ge.includes(t) ? t : "open";
 }
-function ee(t, n) {
-  const r = Number(t);
-  return Number.isFinite(r) ? Math.min(5, Math.max(1, Math.round(r))) : n;
+function pe(t, n) {
+  const a = Number(t);
+  return Number.isFinite(a) ? Math.min(5, Math.max(1, Math.round(a))) : n;
 }
-function Re(t) {
+function Ue(t) {
   let n = t;
-  for (let r = 0; r < 5; r += 1) {
-    if (!v(n)) return n;
+  for (let a = 0; a < 5; a += 1) {
+    if (!S(n)) return n;
     if ("payload" in n) {
       n = n.payload;
       continue;
@@ -309,7 +309,7 @@ function Re(t) {
   }
   return n;
 }
-function T(t, n, r = (/* @__PURE__ */ new Date()).toISOString()) {
+function U(t, n, a = (/* @__PURE__ */ new Date()).toISOString()) {
   return {
     flowId: t,
     stageId: n,
@@ -318,121 +318,155 @@ function T(t, n, r = (/* @__PURE__ */ new Date()).toISOString()) {
     date: "",
     note: "",
     completedAt: null,
-    updatedAt: r
+    updatedAt: a
   };
 }
-function Ce(t, n, r, o) {
-  const i = /* @__PURE__ */ new Map();
-  for (const s of r)
-    i.set(`${s.flowId}::${s.stageId}`, s);
+function Fe(t, n, a, r) {
+  const l = /* @__PURE__ */ new Map();
+  for (const c of a)
+    l.set(`${c.flowId}::${c.stageId}`, c);
   const b = [];
-  for (const s of t)
+  for (const c of t)
     for (const E of n) {
-      const w = `${s.id}::${E.id}`;
-      b.push(i.get(w) ?? T(s.id, E.id, o));
+      const y = `${c.id}::${E.id}`;
+      b.push(l.get(y) ?? U(c.id, E.id, r));
     }
   return b;
 }
-function $e(t, n) {
-  if (!v(t)) return null;
-  const r = x(t.id).trim() || `flow-${n + 1}`, o = x(t.name).trim() || `Flow ${n + 1}`;
-  return { id: r, name: o };
+function Le(t, n) {
+  if (!S(t)) return null;
+  const a = h(t.id).trim() || `flow-${n + 1}`, r = h(t.name).trim() || `Flow ${n + 1}`;
+  return { id: a, name: r };
 }
-function De(t, n) {
-  if (!v(t)) return null;
-  const r = x(t.id).trim() || `stage-${n + 1}`, o = x(t.name).trim() || `Stage ${n + 1}`;
-  return { id: r, name: o };
+function je(t, n) {
+  if (!S(t)) return null;
+  const a = h(t.id).trim() || `stage-${n + 1}`, r = h(t.name).trim() || `Stage ${n + 1}`;
+  return { id: a, name: r };
 }
-function Ie(t, n) {
-  if (!v(t)) return null;
-  const r = x(t.flowId), o = x(t.stageId);
-  if (!r || !o) return null;
-  const i = de(t.status), b = i === "done" ? x(t.completedAt) || n : null;
+function Pe(t, n) {
+  if (!S(t)) return null;
+  const a = h(t.flowId), r = h(t.stageId);
+  if (!a || !r) return null;
+  const l = Ee(t.status), b = l === "done" ? h(t.completedAt) || n : null;
   return {
-    flowId: r,
-    stageId: o,
-    status: i,
-    owner: x(t.owner),
-    date: x(t.date),
-    note: x(t.note),
+    flowId: a,
+    stageId: r,
+    status: l,
+    owner: h(t.owner),
+    date: h(t.date),
+    note: h(t.note),
     completedAt: b,
-    updatedAt: x(t.updatedAt, n)
+    updatedAt: h(t.updatedAt, n)
   };
 }
-function Te(t, n) {
-  return v(t) ? {
-    id: x(t.id).trim() || `item-${n + 1}`,
-    text: x(t.text),
+function Be(t, n) {
+  return S(t) ? {
+    id: h(t.id).trim() || `item-${n + 1}`,
+    text: h(t.text),
     done: !!t.done
   } : null;
 }
-function ze(t, n, r) {
-  if (!v(t)) return null;
-  const o = Array.isArray(t.items) ? t.items.map((i, b) => Te(i, b)).filter(Boolean) : [];
+function We(t, n, a) {
+  if (!S(t)) return null;
+  const r = Array.isArray(t.items) ? t.items.map((l, b) => Be(l, b)).filter(Boolean) : [];
   return {
-    id: x(t.id).trim() || `gate-${n + 1}`,
-    name: x(t.name).trim() || `Gate ${n + 1}`,
-    date: x(t.date),
-    status: de(t.status),
-    items: o,
-    updatedAt: x(t.updatedAt, r)
+    id: h(t.id).trim() || `gate-${n + 1}`,
+    name: h(t.name).trim() || `Gate ${n + 1}`,
+    date: h(t.date),
+    status: Ee(t.status),
+    items: r,
+    updatedAt: h(t.updatedAt, a)
   };
 }
-function _e(t, n, r) {
-  if (!v(t)) return null;
-  const o = Ae(t.status);
+function Je(t, n, a) {
+  if (!S(t)) return null;
+  const r = Oe(t.status);
   return {
-    id: x(t.id).trim() || `raid-${n + 1}`,
-    type: Se(t.type),
-    title: x(t.title),
-    description: x(t.description),
-    impact: ee(t.impact, 3),
-    probability: ee(t.probability, 3),
-    response: x(t.response),
-    owner: x(t.owner),
-    status: o,
-    dueDate: x(t.dueDate),
-    createdAt: x(t.createdAt, r),
-    updatedAt: x(t.updatedAt, r),
-    closedAt: o === "closed" ? x(t.closedAt) || r : null
+    id: h(t.id).trim() || `raid-${n + 1}`,
+    type: Me(t.type),
+    title: h(t.title),
+    description: h(t.description),
+    impact: pe(t.impact, 3),
+    probability: pe(t.probability, 3),
+    response: h(t.response),
+    owner: h(t.owner),
+    status: r,
+    dueDate: h(t.dueDate),
+    createdAt: h(t.createdAt, a),
+    updatedAt: h(t.updatedAt, a),
+    closedAt: r === "closed" ? h(t.closedAt) || a : null
   };
 }
-function Me(t, n) {
-  return v(t) ? {
-    id: x(t.id).trim() || `decision-${n + 1}`,
-    text: x(t.text),
-    owner: x(t.owner),
-    dueDate: x(t.dueDate)
+function Ye(t, n) {
+  return S(t) ? {
+    id: h(t.id).trim() || `decision-${n + 1}`,
+    text: h(t.text),
+    owner: h(t.owner),
+    dueDate: h(t.dueDate)
   } : null;
 }
-function te(t) {
-  const n = Re(t);
-  if (!v(n)) return null;
-  const r = n.flows, o = n.stages;
-  if (!Array.isArray(r) || !Array.isArray(o)) return null;
-  const i = (/* @__PURE__ */ new Date()).toISOString(), b = x(n.updatedAt, i), s = r.map((a, d) => $e(a, d)).filter((a) => a !== null), E = o.map((a, d) => De(a, d)).filter((a) => a !== null);
-  if (s.length === 0 || E.length === 0) return null;
-  const u = (Array.isArray(n.cells) ? n.cells : []).map((a) => Ie(a, i)).filter((a) => a !== null), c = (Array.isArray(n.gates) ? n.gates : []).map((a, d) => ze(a, d, i)).filter((a) => a !== null), g = (Array.isArray(n.raids) ? n.raids : []).map((a, d) => _e(a, d, i)).filter((a) => a !== null), p = (Array.isArray(n.decisions) ? n.decisions : []).map((a, d) => Me(a, d)).filter((a) => a !== null), l = Number(n.ragThresholdDays);
+function ce(t) {
+  const n = Ue(t);
+  if (!S(n)) return null;
+  const a = n.flows, r = n.stages;
+  if (!Array.isArray(a) || !Array.isArray(r)) return null;
+  const l = (/* @__PURE__ */ new Date()).toISOString(), b = h(n.updatedAt, l), c = a.map((i, u) => Le(i, u)).filter((i) => i !== null), E = r.map((i, u) => je(i, u)).filter((i) => i !== null);
+  if (c.length === 0 || E.length === 0) return null;
+  const d = (Array.isArray(n.cells) ? n.cells : []).map((i) => Pe(i, l)).filter((i) => i !== null), s = (Array.isArray(n.gates) ? n.gates : []).map((i, u) => We(i, u, l)).filter((i) => i !== null), g = (Array.isArray(n.raids) ? n.raids : []).map((i, u) => Je(i, u, l)).filter((i) => i !== null), p = (Array.isArray(n.decisions) ? n.decisions : []).map((i, u) => Ye(i, u)).filter((i) => i !== null), o = Number(n.ragThresholdDays);
   return {
     schemaVersion: 1,
-    projectName: x(n.projectName).trim() || "EWM Upgrade",
-    flows: s,
+    projectName: h(n.projectName).trim() || "EWM Upgrade",
+    flows: c,
     stages: E,
-    cells: Ce(s, E, u, i),
-    gates: c,
+    cells: Fe(c, E, d, l),
+    gates: s,
     raids: g,
     decisions: p,
-    ragThresholdDays: Number.isFinite(l) && l > 0 ? l : 7,
+    ragThresholdDays: Number.isFinite(o) && o > 0 ? o : 7,
     updatedAt: b
   };
 }
-function $(t) {
+const He = {
+  board: "點擊格仔更新進度；hover flow／stage 名先見到 ✎ 改名同 ✕ 刪除。",
+  gates: "每個 gate 有倒數同 exit criteria checklist；右邊「⋯」可以調過期 threshold。",
+  raid: "記錄風險／假設／問題／依賴；score = impact × probability；Top 5 risks 自動計算。",
+  report: "揀任何一日，自動對齊到該週（Mon–Sun）並生成英文 status report。"
+}, K = [
+  {
+    title: "歡迎使用 PM Cockpit",
+    body: `一個地方睇晒 EWM 升級項目嘅 readiness：Flow Board、Gates、RAID Log、Weekly Report。
+
+所有資料只存喺呢部機（IndexedDB），可隨時用「⋯」匯出 JSON 備份。`
+  },
+  {
+    title: "RAG 點睇",
+    body: `🟢 按計劃：done / on track，或者未到期。
+🟡 需注意：at risk，或者過咗期但 ≤ threshold 日。
+🔴 有風險：blocked，或者過期超過 threshold 日（預設 7 日）。`
+  },
+  {
+    title: "Flow Readiness Board",
+    body: `8 個 flow × 5 個 stage 嘅矩陣。點擊任何一格可以改 status / owner / 日期 / 備註。
+
+將滑鼠移到 flow 或 stage 名上面，先會出現 ✎（改名）同 ✕（刪除）。`
+  },
+  {
+    title: "Gates / RAID",
+    body: `Gates：每個 milestone 有倒數同 exit criteria checklist。
+RAID：記錄風險、假設、問題、依賴；score = impact × probability；Top 5 risks 自動計算。`
+  },
+  {
+    title: "Weekly Report",
+    body: "揀任何一日，系統自動對齊到該週（Mon–Sun），生成英文 Markdown status report，可以複製、列印或下載。"
+  }
+];
+function T(t) {
   return `${t}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 }
-function Oe() {
+function Ke() {
   const t = (/* @__PURE__ */ new Date()).toISOString();
   return {
-    id: $("raid"),
+    id: T("raid"),
     type: "risk",
     title: "",
     description: "",
@@ -447,95 +481,152 @@ function Oe() {
     closedAt: null
   };
 }
-function Ge() {
-  return { id: $("decision"), text: "", owner: "", dueDate: "" };
+function Ve() {
+  return { id: T("decision"), text: "", owner: "", dueDate: "" };
 }
-function Ue({ context: t }) {
-  const [n, r] = y(null), [o, i] = y("board"), b = U(!1), s = U(!0), E = U(null), [w, u] = y("");
-  Y(() => {
-    let a = !1;
+function qe({ context: t }) {
+  const [n, a] = N(null), [r, l] = N("board"), b = G(!1), c = G(!0), E = G(null), [y, d] = N(""), [k, s] = N(!1), [m, g] = N(!1), [f, p] = N(!1), o = G(null);
+  W(() => {
+    let x = !1;
     return (async () => {
       try {
-        const d = await t.storage.get(F);
-        if (a) return;
-        const k = te(d);
-        if (k)
-          r(k);
+        const w = await t.storage.get(J);
+        if (x) return;
+        const A = ce(w);
+        if (A)
+          a(A);
         else {
-          const S = Z();
-          r(S), await t.storage.save(F, S, V);
+          const ee = le();
+          a(ee), await t.storage.save(J, ee, Y);
         }
-      } catch (d) {
-        console.error("[pm-cockpit] restore failed", d), a || r(Z());
+        const _ = await t.storage.get(ae);
+        !x && !_?.onboardingDone && s(!0);
+      } catch (w) {
+        console.error("[pm-cockpit] restore failed", w), x || a(le());
       } finally {
-        a || (b.current = !0, s.current = !0);
+        x || (b.current = !0, c.current = !0);
       }
     })(), () => {
-      a = !0;
+      x = !0;
     };
-  }, [t]), Y(() => {
+  }, [t]), W(() => {
     if (!b.current || !n) return;
-    if (s.current) {
-      s.current = !1;
+    if (c.current) {
+      c.current = !1;
       return;
     }
-    const a = window.setTimeout(() => {
-      t.storage.save(F, n, V).catch((d) => {
-        console.error("[pm-cockpit] save failed", d);
+    const x = window.setTimeout(() => {
+      t.storage.save(J, n, Y).catch((w) => {
+        console.error("[pm-cockpit] save failed", w);
       });
     }, 300);
-    return () => window.clearTimeout(a);
-  }, [n, t]);
-  const h = (a) => {
-    r((d) => d && { ...a(d), updatedAt: (/* @__PURE__ */ new Date()).toISOString() });
+    return () => window.clearTimeout(x);
+  }, [n, t]), W(() => {
+    if (!f) return;
+    const x = (w) => {
+      o.current && !w.composedPath().includes(o.current) && p(!1);
+    };
+    return document.addEventListener("pointerdown", x), () => document.removeEventListener("pointerdown", x);
+  }, [f]);
+  const i = (x) => {
+    a((w) => w && { ...x(w), updatedAt: (/* @__PURE__ */ new Date()).toISOString() });
   };
   if (!n)
     return /* @__PURE__ */ e.createElement("div", { className: "pm-app" }, /* @__PURE__ */ e.createElement("div", { className: "pm-loading" }, "載入中…"));
-  const c = fe(), m = n.ragThresholdDays, g = oe(n, c, m), f = n.gates.filter((a) => a.date >= c).slice().sort((a, d) => a.date.localeCompare(d.date))[0];
-  function p() {
+  const u = Ae(), v = n.ragThresholdDays, D = ue(n, u, v), z = n.gates.filter((x) => x.date >= u).slice().sort((x, w) => x.date.localeCompare(w.date))[0];
+  function ye() {
     if (!n) return;
-    const a = new Blob([JSON.stringify(n, null, 2)], { type: "application/json" }), d = URL.createObjectURL(a), k = document.createElement("a");
-    k.href = d, k.download = `pm-cockpit-backup-${c}.json`, k.click(), URL.revokeObjectURL(d);
+    const x = new Blob([JSON.stringify(n, null, 2)], { type: "application/json" }), w = URL.createObjectURL(x), A = document.createElement("a");
+    A.href = w, A.download = `pm-cockpit-backup-${u}.json`, A.click(), URL.revokeObjectURL(w);
   }
-  async function l(a) {
+  async function ve(x) {
     try {
-      const d = await a.text(), k = JSON.parse(d), S = te(k);
-      if (!S) {
+      const w = await x.text(), A = JSON.parse(w), _ = ce(A);
+      if (!_) {
         window.alert("匯入失敗：檔案格式不正確。");
         return;
       }
       if (!window.confirm("匯入會取代現有所有資料，確定？")) return;
-      r(S), u("已匯入備份。");
+      a(_), d("已匯入備份。");
     } catch {
       window.alert("匯入失敗：不是有效的 JSON。");
     }
   }
-  return /* @__PURE__ */ e.createElement("div", { className: "pm-app" }, /* @__PURE__ */ e.createElement("header", { className: "pm-header" }, /* @__PURE__ */ e.createElement("div", { className: "pm-header-main" }, /* @__PURE__ */ e.createElement(
+  async function Ne() {
+    s(!1);
+    try {
+      await t.storage.save(ae, { onboardingDone: !0 }, Y);
+    } catch (x) {
+      console.error("[pm-cockpit] failed to save guide state", x);
+    }
+  }
+  return /* @__PURE__ */ e.createElement("div", { className: "pm-app" }, /* @__PURE__ */ e.createElement("header", { className: "pm-header" }, /* @__PURE__ */ e.createElement("div", { className: "pm-header-main" }, m ? /* @__PURE__ */ e.createElement(
     "input",
     {
       className: "pm-title-input",
       "aria-label": "Project name",
+      autoFocus: !0,
       value: n.projectName,
-      onChange: (a) => h((d) => ({ ...d, projectName: a.target.value }))
+      onChange: (x) => i((w) => ({ ...w, projectName: x.target.value })),
+      onBlur: () => g(!1),
+      onKeyDown: (x) => {
+        x.key === "Enter" && g(!1);
+      }
     }
-  ), /* @__PURE__ */ e.createElement("div", { className: "pm-sub" }, f ? /* @__PURE__ */ e.createElement(e.Fragment, null, "下一個 gate：", /* @__PURE__ */ e.createElement("strong", null, f.name), " · ", f.date, " ·", " ", O(c, f.date), " 日後") : "未有即將到期嘅 gate")), /* @__PURE__ */ e.createElement("div", { className: "pm-header-side" }, /* @__PURE__ */ e.createElement("span", { className: `pm-rag-badge pm-rag-${g}`, title: "Overall RAG" }, G[g], " ", g.toUpperCase()), /* @__PURE__ */ e.createElement("div", { className: "pm-toolbar" }, /* @__PURE__ */ e.createElement("button", { type: "button", className: "pm-btn", onClick: p }, "匯出 JSON"), /* @__PURE__ */ e.createElement(
+  ) : /* @__PURE__ */ e.createElement("h1", { className: "pm-title", title: "點擊改名", onClick: () => g(!0) }, n.projectName), /* @__PURE__ */ e.createElement("div", { className: "pm-sub" }, z ? /* @__PURE__ */ e.createElement(e.Fragment, null, "下一個 gate：", /* @__PURE__ */ e.createElement("strong", null, z.name), " · ", z.date, " ·", " ", P(u, z.date), " 日後") : "未有即將到期嘅 gate")), /* @__PURE__ */ e.createElement("div", { className: "pm-header-side" }, /* @__PURE__ */ e.createElement("span", { className: `pm-rag-badge pm-rag-${D}`, title: "Overall RAG" }, B[D], " ", D.toUpperCase()), /* @__PURE__ */ e.createElement("div", { className: "pm-menu-wrap", ref: o }, /* @__PURE__ */ e.createElement(
     "button",
     {
       type: "button",
-      className: "pm-btn",
-      onClick: () => E.current?.click()
+      className: "pm-btn pm-btn-icon",
+      "aria-label": "更多選項",
+      "aria-haspopup": "menu",
+      "aria-expanded": f,
+      onClick: () => p((x) => !x)
+    },
+    "⋯"
+  ), f && /* @__PURE__ */ e.createElement("div", { className: "pm-menu-pop", role: "menu" }, /* @__PURE__ */ e.createElement(
+    "button",
+    {
+      type: "button",
+      role: "menuitem",
+      className: "pm-menu-item",
+      onClick: () => {
+        p(!1), s(!0);
+      }
+    },
+    "使用指南"
+  ), /* @__PURE__ */ e.createElement(
+    "button",
+    {
+      type: "button",
+      role: "menuitem",
+      className: "pm-menu-item",
+      onClick: () => {
+        p(!1), ye();
+      }
+    },
+    "匯出 JSON"
+  ), /* @__PURE__ */ e.createElement(
+    "button",
+    {
+      type: "button",
+      role: "menuitem",
+      className: "pm-menu-item",
+      onClick: () => {
+        p(!1), E.current?.click();
+      }
     },
     "匯入 JSON"
-  ), /* @__PURE__ */ e.createElement(
+  )), /* @__PURE__ */ e.createElement(
     "input",
     {
       ref: E,
       type: "file",
       accept: "application/json,.json",
       hidden: !0,
-      onChange: (a) => {
-        const d = a.target.files?.[0];
-        d && l(d), a.target.value = "";
+      onChange: (x) => {
+        const w = x.target.files?.[0];
+        w && ve(w), x.target.value = "";
       }
     }
   )))), /* @__PURE__ */ e.createElement("nav", { className: "pm-tabs", role: "tablist" }, [
@@ -543,99 +634,99 @@ function Ue({ context: t }) {
     ["gates", "Gates"],
     ["raid", "RAID Log"],
     ["report", "Weekly Report"]
-  ].map(([a, d]) => /* @__PURE__ */ e.createElement(
+  ].map(([x, w]) => /* @__PURE__ */ e.createElement(
     "button",
     {
-      key: a,
+      key: x,
       type: "button",
       role: "tab",
-      "aria-selected": o === a,
-      className: `pm-tab ${o === a ? "is-active" : ""}`,
-      onClick: () => i(a)
+      "aria-selected": r === x,
+      className: `pm-tab ${r === x ? "is-active" : ""}`,
+      onClick: () => l(x)
     },
-    d
-  ))), w && /* @__PURE__ */ e.createElement("div", { className: "pm-notice", onClick: () => u("") }, w), /* @__PURE__ */ e.createElement("main", { className: "pm-body" }, o === "board" && /* @__PURE__ */ e.createElement(Fe, { state: n, today: c, update: h }), o === "gates" && /* @__PURE__ */ e.createElement(Le, { state: n, today: c, update: h }), o === "raid" && /* @__PURE__ */ e.createElement(Pe, { state: n, update: h }), o === "report" && /* @__PURE__ */ e.createElement(We, { state: n, update: h, today: c })));
+    w
+  ))), /* @__PURE__ */ e.createElement("div", { className: "pm-tab-hint" }, He[r]), /* @__PURE__ */ e.createElement(at, null), y && /* @__PURE__ */ e.createElement("div", { className: "pm-notice", onClick: () => d("") }, y), /* @__PURE__ */ e.createElement("main", { className: "pm-body" }, r === "board" && /* @__PURE__ */ e.createElement(Qe, { state: n, today: u, update: i }), r === "gates" && /* @__PURE__ */ e.createElement(Ze, { state: n, today: u, update: i }), r === "raid" && /* @__PURE__ */ e.createElement(et, { state: n, update: i }), r === "report" && /* @__PURE__ */ e.createElement(nt, { state: n, update: i, today: u })), k && /* @__PURE__ */ e.createElement(rt, { onClose: () => void Ne() }));
 }
-function Fe({
+function Qe({
   state: t,
   today: n,
-  update: r
+  update: a
 }) {
-  const [o, i] = y(null), b = ne(
+  const [r, l] = N(null), b = se(
     () => new Map(t.cells.map((p) => [`${p.flowId}::${p.stageId}`, p])),
     [t.cells]
-  ), s = t.ragThresholdDays;
+  ), c = t.ragThresholdDays;
   function E() {
     const p = window.prompt("新 Flow 名稱");
     if (!p || !p.trim()) return;
-    const l = $("flow");
-    r((a) => ({
-      ...a,
-      flows: [...a.flows, { id: l, name: p.trim() }],
-      cells: [...a.cells, ...a.stages.map((d) => T(l, d.id))]
+    const o = T("flow");
+    a((i) => ({
+      ...i,
+      flows: [...i.flows, { id: o, name: p.trim() }],
+      cells: [...i.cells, ...i.stages.map((u) => U(o, u.id))]
     }));
   }
-  function w(p, l) {
-    const a = window.prompt("Flow 名稱", l);
-    !a || !a.trim() || r((d) => ({
-      ...d,
-      flows: d.flows.map((k) => k.id === p ? { ...k, name: a.trim() } : k)
+  function y(p, o) {
+    const i = window.prompt("Flow 名稱", o);
+    !i || !i.trim() || a((u) => ({
+      ...u,
+      flows: u.flows.map((v) => v.id === p ? { ...v, name: i.trim() } : v)
     }));
   }
-  function u(p, l) {
-    window.confirm(`刪除 flow「${l}」及其所有 cell？`) && r((a) => ({
-      ...a,
-      flows: a.flows.filter((d) => d.id !== p),
-      cells: a.cells.filter((d) => d.flowId !== p)
+  function d(p, o) {
+    window.confirm(`刪除 flow「${o}」及其所有 cell？`) && a((i) => ({
+      ...i,
+      flows: i.flows.filter((u) => u.id !== p),
+      cells: i.cells.filter((u) => u.flowId !== p)
     }));
   }
-  function h() {
+  function k() {
     const p = window.prompt("新 Stage 名稱");
     if (!p || !p.trim()) return;
-    const l = $("stage");
-    r((a) => ({
-      ...a,
-      stages: [...a.stages, { id: l, name: p.trim() }],
-      cells: [...a.cells, ...a.flows.map((d) => T(d.id, l))]
+    const o = T("stage");
+    a((i) => ({
+      ...i,
+      stages: [...i.stages, { id: o, name: p.trim() }],
+      cells: [...i.cells, ...i.flows.map((u) => U(u.id, o))]
     }));
   }
-  function c(p, l) {
-    const a = window.prompt("Stage 名稱", l);
-    !a || !a.trim() || r((d) => ({
-      ...d,
-      stages: d.stages.map(
-        (k) => k.id === p ? { ...k, name: a.trim() } : k
+  function s(p, o) {
+    const i = window.prompt("Stage 名稱", o);
+    !i || !i.trim() || a((u) => ({
+      ...u,
+      stages: u.stages.map(
+        (v) => v.id === p ? { ...v, name: i.trim() } : v
       )
     }));
   }
-  function m(p, l) {
-    window.confirm(`刪除 stage「${l}」及其所有 cell？`) && r((a) => ({
-      ...a,
-      stages: a.stages.filter((d) => d.id !== p),
-      cells: a.cells.filter((d) => d.stageId !== p)
+  function m(p, o) {
+    window.confirm(`刪除 stage「${o}」及其所有 cell？`) && a((i) => ({
+      ...i,
+      stages: i.stages.filter((u) => u.id !== p),
+      cells: i.cells.filter((u) => u.stageId !== p)
     }));
   }
   function g(p) {
-    r((l) => {
-      const a = (/* @__PURE__ */ new Date()).toISOString();
+    a((o) => {
+      const i = (/* @__PURE__ */ new Date()).toISOString();
       return {
-        ...l,
-        cells: l.cells.map((d) => {
-          if (d.flowId !== p.flowId || d.stageId !== p.stageId) return d;
-          const k = { ...p, updatedAt: a };
-          return p.status === "done" && d.status !== "done" && (k.completedAt = a), p.status !== "done" && (k.completedAt = null), k;
+        ...o,
+        cells: o.cells.map((u) => {
+          if (u.flowId !== p.flowId || u.stageId !== p.stageId) return u;
+          const v = { ...p, updatedAt: i };
+          return p.status === "done" && u.status !== "done" && (v.completedAt = i), p.status !== "done" && (v.completedAt = null), v;
         })
       };
-    }), i(null);
+    }), l(null);
   }
-  const f = o ? b.get(`${o.flowId}::${o.stageId}`) ?? null : null;
-  return /* @__PURE__ */ e.createElement("section", null, /* @__PURE__ */ e.createElement("div", { className: "pm-section-head" }, /* @__PURE__ */ e.createElement("h2", null, "Flow Readiness Board"), /* @__PURE__ */ e.createElement("div", { className: "pm-toolbar" }, /* @__PURE__ */ e.createElement("button", { type: "button", className: "pm-btn", onClick: E }, "+ Flow"), /* @__PURE__ */ e.createElement("button", { type: "button", className: "pm-btn", onClick: h }, "+ Stage"))), /* @__PURE__ */ e.createElement("div", { className: "pm-matrix-wrap" }, /* @__PURE__ */ e.createElement("table", { className: "pm-matrix" }, /* @__PURE__ */ e.createElement("thead", null, /* @__PURE__ */ e.createElement("tr", null, /* @__PURE__ */ e.createElement("th", { className: "pm-matrix-corner" }, "Flow"), t.stages.map((p) => /* @__PURE__ */ e.createElement("th", { key: p.id }, /* @__PURE__ */ e.createElement("span", null, p.name), /* @__PURE__ */ e.createElement("span", { className: "pm-th-actions" }, /* @__PURE__ */ e.createElement(
+  const f = r ? b.get(`${r.flowId}::${r.stageId}`) ?? null : null;
+  return /* @__PURE__ */ e.createElement("section", null, /* @__PURE__ */ e.createElement("div", { className: "pm-section-head" }, /* @__PURE__ */ e.createElement("h2", null, "Flow Readiness Board"), /* @__PURE__ */ e.createElement("div", { className: "pm-toolbar" }, /* @__PURE__ */ e.createElement("button", { type: "button", className: "pm-btn", onClick: E }, "+ Flow"), /* @__PURE__ */ e.createElement("button", { type: "button", className: "pm-btn", onClick: k }, "+ Stage"))), /* @__PURE__ */ e.createElement("div", { className: "pm-matrix-wrap" }, /* @__PURE__ */ e.createElement("table", { className: "pm-matrix" }, /* @__PURE__ */ e.createElement("thead", null, /* @__PURE__ */ e.createElement("tr", null, /* @__PURE__ */ e.createElement("th", { className: "pm-matrix-corner" }, "Flow"), t.stages.map((p) => /* @__PURE__ */ e.createElement("th", { key: p.id }, /* @__PURE__ */ e.createElement("span", null, p.name), /* @__PURE__ */ e.createElement("span", { className: "pm-th-actions" }, /* @__PURE__ */ e.createElement(
     "button",
     {
       type: "button",
       className: "pm-icon-btn",
       title: "改名",
-      onClick: () => c(p.id, p.name)
+      onClick: () => s(p.id, p.name)
     },
     "✎"
   ), /* @__PURE__ */ e.createElement(
@@ -653,7 +744,7 @@ function Fe({
       type: "button",
       className: "pm-icon-btn",
       title: "改名",
-      onClick: () => w(p.id, p.name)
+      onClick: () => y(p.id, p.name)
     },
     "✎"
   ), /* @__PURE__ */ e.createElement(
@@ -662,153 +753,153 @@ function Fe({
       type: "button",
       className: "pm-icon-btn",
       title: "刪除",
-      onClick: () => u(p.id, p.name)
+      onClick: () => d(p.id, p.name)
     },
     "✕"
-  ))), t.stages.map((l) => {
-    const a = b.get(`${p.id}::${l.id}`) ?? T(p.id, l.id), d = re(a, n, s);
-    return /* @__PURE__ */ e.createElement("td", { key: l.id, className: "pm-matrix-cell" }, /* @__PURE__ */ e.createElement(
+  ))), t.stages.map((o) => {
+    const i = b.get(`${p.id}::${o.id}`) ?? U(p.id, o.id), u = de(i, n, c);
+    return /* @__PURE__ */ e.createElement("td", { key: o.id, className: "pm-matrix-cell" }, /* @__PURE__ */ e.createElement(
       "button",
       {
         type: "button",
-        className: `pm-cell-btn pm-rag-${d}`,
-        onClick: () => i({ flowId: p.id, stageId: l.id }),
-        title: a.note || void 0
+        className: `pm-cell-btn pm-rag-${u}`,
+        onClick: () => l({ flowId: p.id, stageId: o.id }),
+        title: i.note || void 0
       },
-      /* @__PURE__ */ e.createElement("span", { className: "pm-cell-rag" }, G[d]),
-      /* @__PURE__ */ e.createElement("span", { className: "pm-cell-status" }, J[a.status]),
-      a.owner && /* @__PURE__ */ e.createElement("span", { className: "pm-cell-owner" }, a.owner),
-      a.date && /* @__PURE__ */ e.createElement("span", { className: "pm-cell-date" }, a.date)
+      /* @__PURE__ */ e.createElement("span", { className: "pm-cell-rag" }, B[u]),
+      /* @__PURE__ */ e.createElement("span", { className: "pm-cell-status" }, Z[i.status]),
+      i.owner && /* @__PURE__ */ e.createElement("span", { className: "pm-cell-owner" }, i.owner),
+      i.date && /* @__PURE__ */ e.createElement("span", { className: "pm-cell-date" }, i.date)
     ));
-  })))))), o && f && /* @__PURE__ */ e.createElement(
-    je,
+  })))))), r && f && /* @__PURE__ */ e.createElement(
+    Xe,
     {
       cell: f,
-      title: `${t.flows.find((p) => p.id === o.flowId)?.name ?? o.flowId} / ${t.stages.find((p) => p.id === o.stageId)?.name ?? o.stageId}`,
+      title: `${t.flows.find((p) => p.id === r.flowId)?.name ?? r.flowId} / ${t.stages.find((p) => p.id === r.stageId)?.name ?? r.stageId}`,
       onSave: g,
-      onClose: () => i(null)
+      onClose: () => l(null)
     }
   ));
 }
-function je({
+function Xe({
   cell: t,
   title: n,
-  onSave: r,
-  onClose: o
+  onSave: a,
+  onClose: r
 }) {
-  const [i, b] = y(t);
-  return /* @__PURE__ */ e.createElement(ue, { title: n, onClose: o }, /* @__PURE__ */ e.createElement("label", { className: "pm-field" }, /* @__PURE__ */ e.createElement("span", null, "狀態"), /* @__PURE__ */ e.createElement(
+  const [l, b] = N(t);
+  return /* @__PURE__ */ e.createElement(we, { title: n, onClose: r }, /* @__PURE__ */ e.createElement("label", { className: "pm-field" }, /* @__PURE__ */ e.createElement("span", null, "狀態"), /* @__PURE__ */ e.createElement(
     "select",
     {
-      value: i.status,
-      onChange: (s) => b({ ...i, status: s.target.value })
+      value: l.status,
+      onChange: (c) => b({ ...l, status: c.target.value })
     },
-    ie.map((s) => /* @__PURE__ */ e.createElement("option", { key: s, value: s }, J[s]))
+    fe.map((c) => /* @__PURE__ */ e.createElement("option", { key: c, value: c }, Z[c]))
   )), /* @__PURE__ */ e.createElement("label", { className: "pm-field" }, /* @__PURE__ */ e.createElement("span", null, "Owner"), /* @__PURE__ */ e.createElement(
     "input",
     {
-      value: i.owner,
-      onChange: (s) => b({ ...i, owner: s.target.value }),
+      value: l.owner,
+      onChange: (c) => b({ ...l, owner: c.target.value }),
       placeholder: "例如：Kay"
     }
   )), /* @__PURE__ */ e.createElement("label", { className: "pm-field" }, /* @__PURE__ */ e.createElement("span", null, "目標日期"), /* @__PURE__ */ e.createElement(
     "input",
     {
       type: "date",
-      value: i.date,
-      onChange: (s) => b({ ...i, date: s.target.value })
+      value: l.date,
+      onChange: (c) => b({ ...l, date: c.target.value })
     }
   )), /* @__PURE__ */ e.createElement("label", { className: "pm-field" }, /* @__PURE__ */ e.createElement("span", null, "備註"), /* @__PURE__ */ e.createElement(
     "textarea",
     {
       rows: 3,
-      value: i.note,
-      onChange: (s) => b({ ...i, note: s.target.value })
+      value: l.note,
+      onChange: (c) => b({ ...l, note: c.target.value })
     }
-  )), /* @__PURE__ */ e.createElement("div", { className: "pm-modal-actions" }, /* @__PURE__ */ e.createElement("button", { type: "button", className: "pm-btn", onClick: o }, "取消"), /* @__PURE__ */ e.createElement("button", { type: "button", className: "pm-btn pm-btn-primary", onClick: () => r(i) }, "儲存")));
+  )), /* @__PURE__ */ e.createElement("div", { className: "pm-modal-actions" }, /* @__PURE__ */ e.createElement("button", { type: "button", className: "pm-btn", onClick: r }, "取消"), /* @__PURE__ */ e.createElement("button", { type: "button", className: "pm-btn pm-btn-primary", onClick: () => a(l) }, "儲存")));
 }
-function Le({
+function Ze({
   state: t,
   today: n,
-  update: r
+  update: a
 }) {
-  const o = t.ragThresholdDays;
-  function i(u, h) {
-    r((c) => ({
-      ...c,
-      gates: c.gates.map(
-        (m) => m.id === u ? { ...m, ...h, updatedAt: (/* @__PURE__ */ new Date()).toISOString() } : m
+  const r = t.ragThresholdDays;
+  function l(d, k) {
+    a((s) => ({
+      ...s,
+      gates: s.gates.map(
+        (m) => m.id === d ? { ...m, ...k, updatedAt: (/* @__PURE__ */ new Date()).toISOString() } : m
       )
     }));
   }
-  function b(u, h, c) {
-    i(u.id, {
-      items: u.items.map((m) => m.id === h ? { ...m, done: c } : m)
+  function b(d, k, s) {
+    l(d.id, {
+      items: d.items.map((m) => m.id === k ? { ...m, done: s } : m)
     });
   }
-  function s(u, h, c) {
-    i(u.id, {
-      items: u.items.map((m) => m.id === h ? { ...m, text: c } : m)
+  function c(d, k, s) {
+    l(d.id, {
+      items: d.items.map((m) => m.id === k ? { ...m, text: s } : m)
     });
   }
-  function E(u, h) {
-    i(u.id, { items: u.items.filter((c) => c.id !== h) });
+  function E(d, k) {
+    l(d.id, { items: d.items.filter((s) => s.id !== k) });
   }
-  function w(u) {
-    const h = window.prompt("新 checklist 項目");
-    !h || !h.trim() || i(u.id, {
-      items: [...u.items, { id: $("item"), text: h.trim(), done: !1 }]
+  function y(d) {
+    const k = window.prompt("新 checklist 項目");
+    !k || !k.trim() || l(d.id, {
+      items: [...d.items, { id: T("item"), text: k.trim(), done: !1 }]
     });
   }
-  return /* @__PURE__ */ e.createElement("section", null, /* @__PURE__ */ e.createElement("div", { className: "pm-section-head" }, /* @__PURE__ */ e.createElement("h2", null, "Gates / Milestones"), /* @__PURE__ */ e.createElement("label", { className: "pm-inline-field" }, /* @__PURE__ */ e.createElement("span", null, "過期 threshold（日）"), /* @__PURE__ */ e.createElement(
+  return /* @__PURE__ */ e.createElement("section", null, /* @__PURE__ */ e.createElement("div", { className: "pm-section-head" }, /* @__PURE__ */ e.createElement("h2", null, "Gates / Milestones"), /* @__PURE__ */ e.createElement("details", { className: "pm-disclosure" }, /* @__PURE__ */ e.createElement("summary", { className: "pm-btn pm-btn-icon", title: "設定", "aria-label": "設定" }, "⋯"), /* @__PURE__ */ e.createElement("div", { className: "pm-disclosure-body" }, /* @__PURE__ */ e.createElement("label", { className: "pm-inline-field" }, /* @__PURE__ */ e.createElement("span", null, "過期 threshold（日）"), /* @__PURE__ */ e.createElement(
     "input",
     {
       type: "number",
       min: 1,
       max: 60,
-      value: o,
-      onChange: (u) => {
-        const h = Number(u.target.value);
-        Number.isFinite(h) && h > 0 && r((c) => ({ ...c, ragThresholdDays: Math.round(h) }));
+      value: r,
+      onChange: (d) => {
+        const k = Number(d.target.value);
+        Number.isFinite(k) && k > 0 && a((s) => ({ ...s, ragThresholdDays: Math.round(k) }));
       }
     }
-  ))), /* @__PURE__ */ e.createElement("div", { className: "pm-gates" }, t.gates.map((u) => {
-    const h = W(u, n, o), c = O(n, u.date), m = u.items.filter((g) => g.done).length;
-    return /* @__PURE__ */ e.createElement("article", { key: u.id, className: `pm-gate-card pm-rag-border-${h}` }, /* @__PURE__ */ e.createElement("div", { className: "pm-gate-head" }, /* @__PURE__ */ e.createElement(
+  ))))), /* @__PURE__ */ e.createElement("div", { className: "pm-gates" }, t.gates.map((d) => {
+    const k = X(d, n, r), s = P(n, d.date), m = d.items.filter((g) => g.done).length;
+    return /* @__PURE__ */ e.createElement("article", { key: d.id, className: `pm-gate-card pm-rag-border-${k}` }, /* @__PURE__ */ e.createElement("div", { className: "pm-gate-head" }, /* @__PURE__ */ e.createElement(
       "input",
       {
         className: "pm-gate-name",
-        value: u.name,
+        value: d.name,
         "aria-label": "Gate name",
-        onChange: (g) => i(u.id, { name: g.target.value })
+        onChange: (g) => l(d.id, { name: g.target.value })
       }
-    ), /* @__PURE__ */ e.createElement("span", { className: `pm-rag-badge pm-rag-${h}` }, G[h])), /* @__PURE__ */ e.createElement("div", { className: "pm-gate-meta" }, /* @__PURE__ */ e.createElement("label", { className: "pm-inline-field" }, /* @__PURE__ */ e.createElement("span", null, "日期"), /* @__PURE__ */ e.createElement(
+    ), /* @__PURE__ */ e.createElement("span", { className: `pm-rag-badge pm-rag-${k}` }, B[k])), /* @__PURE__ */ e.createElement("div", { className: "pm-gate-meta" }, /* @__PURE__ */ e.createElement("label", { className: "pm-inline-field" }, /* @__PURE__ */ e.createElement("span", null, "日期"), /* @__PURE__ */ e.createElement(
       "input",
       {
         type: "date",
-        value: u.date,
-        onChange: (g) => i(u.id, { date: g.target.value })
+        value: d.date,
+        onChange: (g) => l(d.id, { date: g.target.value })
       }
     )), /* @__PURE__ */ e.createElement("label", { className: "pm-inline-field" }, /* @__PURE__ */ e.createElement("span", null, "狀態"), /* @__PURE__ */ e.createElement(
       "select",
       {
-        value: u.status,
-        onChange: (g) => i(u.id, { status: g.target.value })
+        value: d.status,
+        onChange: (g) => l(d.id, { status: g.target.value })
       },
-      ie.map((g) => /* @__PURE__ */ e.createElement("option", { key: g, value: g }, J[g]))
-    )), /* @__PURE__ */ e.createElement("span", { className: "pm-countdown" }, c >= 0 ? `${c} 日後` : `已過期 ${Math.abs(c)} 日`), /* @__PURE__ */ e.createElement("span", { className: "pm-checklist-count" }, m, "/", u.items.length)), /* @__PURE__ */ e.createElement("div", { className: "pm-checklist" }, u.items.map((g) => /* @__PURE__ */ e.createElement("div", { key: g.id, className: "pm-check-row" }, /* @__PURE__ */ e.createElement(
+      fe.map((g) => /* @__PURE__ */ e.createElement("option", { key: g, value: g }, Z[g]))
+    )), /* @__PURE__ */ e.createElement("span", { className: "pm-countdown" }, s >= 0 ? `${s} 日後` : `已過期 ${Math.abs(s)} 日`), /* @__PURE__ */ e.createElement("span", { className: "pm-checklist-count" }, m, "/", d.items.length)), /* @__PURE__ */ e.createElement("div", { className: "pm-checklist" }, d.items.map((g) => /* @__PURE__ */ e.createElement("div", { key: g.id, className: "pm-check-row" }, /* @__PURE__ */ e.createElement(
       "input",
       {
         type: "checkbox",
         checked: g.done,
-        onChange: (f) => b(u, g.id, f.target.checked)
+        onChange: (f) => b(d, g.id, f.target.checked)
       }
     ), /* @__PURE__ */ e.createElement(
       "input",
       {
         className: "pm-check-text",
         value: g.text,
-        onChange: (f) => s(u, g.id, f.target.value)
+        onChange: (f) => c(d, g.id, f.target.value)
       }
     ), /* @__PURE__ */ e.createElement(
       "button",
@@ -816,36 +907,36 @@ function Le({
         type: "button",
         className: "pm-icon-btn",
         title: "刪除",
-        onClick: () => E(u, g.id)
+        onClick: () => E(d, g.id)
       },
       "✕"
-    ))), /* @__PURE__ */ e.createElement("button", { type: "button", className: "pm-btn pm-btn-small", onClick: () => w(u) }, "+ 新增項目")));
+    ))), /* @__PURE__ */ e.createElement("button", { type: "button", className: "pm-btn pm-btn-small", onClick: () => y(d) }, "+ 新增項目")));
   })));
 }
-function B(t) {
+function Q(t) {
   return t <= 6 ? "pm-score-low" : t <= 12 ? "pm-score-med" : "pm-score-high";
 }
-function Pe({
+function et({
   state: t,
   update: n
 }) {
-  const [r, o] = y("all"), [i, b] = y("all"), [s, E] = y(null), w = me(t.raids, 5), u = t.raids.filter(
-    (m) => (r === "all" || m.type === r) && (i === "all" || m.status === i)
+  const [a, r] = N("all"), [l, b] = N("all"), [c, E] = N(null), y = ke(t.raids, 5), d = t.raids.filter(
+    (m) => (a === "all" || m.type === a) && (l === "all" || m.status === l)
   );
-  function h(m) {
+  function k(m) {
     n((g) => {
       const f = (/* @__PURE__ */ new Date()).toISOString(), p = {
         ...m,
         updatedAt: f,
         closedAt: m.status === "closed" ? m.closedAt ?? f : null
-      }, l = g.raids.some((a) => a.id === m.id);
+      }, o = g.raids.some((i) => i.id === m.id);
       return {
         ...g,
-        raids: l ? g.raids.map((a) => a.id === m.id ? p : a) : [...g.raids, p]
+        raids: o ? g.raids.map((i) => i.id === m.id ? p : i) : [...g.raids, p]
       };
     }), E(null);
   }
-  function c(m) {
+  function s(m) {
     window.confirm("刪除此 RAID 項目？") && n((g) => ({ ...g, raids: g.raids.filter((f) => f.id !== m) }));
   }
   return /* @__PURE__ */ e.createElement("section", null, /* @__PURE__ */ e.createElement("div", { className: "pm-section-head" }, /* @__PURE__ */ e.createElement("h2", null, "RAID Log"), /* @__PURE__ */ e.createElement(
@@ -853,31 +944,31 @@ function Pe({
     {
       type: "button",
       className: "pm-btn pm-btn-primary",
-      onClick: () => E(Oe())
+      onClick: () => E(Ke())
     },
     "+ 新增"
-  )), /* @__PURE__ */ e.createElement("h3", null, "Top 5 risks"), w.length === 0 ? /* @__PURE__ */ e.createElement("p", { className: "pm-muted" }, "未有 open Risk。") : /* @__PURE__ */ e.createElement("table", { className: "pm-table" }, /* @__PURE__ */ e.createElement("thead", null, /* @__PURE__ */ e.createElement("tr", null, /* @__PURE__ */ e.createElement("th", null, "#"), /* @__PURE__ */ e.createElement("th", null, "Risk"), /* @__PURE__ */ e.createElement("th", null, "Score"), /* @__PURE__ */ e.createElement("th", null, "Owner"), /* @__PURE__ */ e.createElement("th", null, "Status"))), /* @__PURE__ */ e.createElement("tbody", null, w.map((m, g) => {
-    const f = R(m);
-    return /* @__PURE__ */ e.createElement("tr", { key: m.id }, /* @__PURE__ */ e.createElement("td", null, g + 1), /* @__PURE__ */ e.createElement("td", null, m.title || "(untitled)"), /* @__PURE__ */ e.createElement("td", null, /* @__PURE__ */ e.createElement("span", { className: `pm-score ${B(f)}` }, f)), /* @__PURE__ */ e.createElement("td", null, m.owner || "—"), /* @__PURE__ */ e.createElement("td", null, I[m.status]));
+  )), /* @__PURE__ */ e.createElement("h3", null, "Top 5 risks"), y.length === 0 ? /* @__PURE__ */ e.createElement("p", { className: "pm-muted" }, "未有 open Risk。") : /* @__PURE__ */ e.createElement("table", { className: "pm-table" }, /* @__PURE__ */ e.createElement("thead", null, /* @__PURE__ */ e.createElement("tr", null, /* @__PURE__ */ e.createElement("th", null, "#"), /* @__PURE__ */ e.createElement("th", null, "Risk"), /* @__PURE__ */ e.createElement("th", null, "Score"), /* @__PURE__ */ e.createElement("th", null, "Owner"), /* @__PURE__ */ e.createElement("th", null, "Status"))), /* @__PURE__ */ e.createElement("tbody", null, y.map((m, g) => {
+    const f = $(m);
+    return /* @__PURE__ */ e.createElement("tr", { key: m.id }, /* @__PURE__ */ e.createElement("td", null, g + 1), /* @__PURE__ */ e.createElement("td", null, m.title || "(untitled)"), /* @__PURE__ */ e.createElement("td", null, /* @__PURE__ */ e.createElement("span", { className: `pm-score ${Q(f)}` }, f)), /* @__PURE__ */ e.createElement("td", null, m.owner || "—"), /* @__PURE__ */ e.createElement("td", null, O[m.status]));
   }))), /* @__PURE__ */ e.createElement("div", { className: "pm-filters" }, /* @__PURE__ */ e.createElement("label", { className: "pm-inline-field" }, /* @__PURE__ */ e.createElement("span", null, "類型"), /* @__PURE__ */ e.createElement(
     "select",
     {
-      value: r,
-      onChange: (m) => o(m.target.value)
+      value: a,
+      onChange: (m) => r(m.target.value)
     },
     /* @__PURE__ */ e.createElement("option", { value: "all" }, "全部"),
-    pe.map((m) => /* @__PURE__ */ e.createElement("option", { key: m, value: m }, L[m]))
+    be.map((m) => /* @__PURE__ */ e.createElement("option", { key: m, value: m }, V[m]))
   )), /* @__PURE__ */ e.createElement("label", { className: "pm-inline-field" }, /* @__PURE__ */ e.createElement("span", null, "狀態"), /* @__PURE__ */ e.createElement(
     "select",
     {
-      value: i,
+      value: l,
       onChange: (m) => b(m.target.value)
     },
     /* @__PURE__ */ e.createElement("option", { value: "all" }, "全部"),
-    ce.map((m) => /* @__PURE__ */ e.createElement("option", { key: m, value: m }, I[m]))
-  ))), u.length === 0 ? /* @__PURE__ */ e.createElement("p", { className: "pm-muted" }, "未有項目。") : /* @__PURE__ */ e.createElement("table", { className: "pm-table" }, /* @__PURE__ */ e.createElement("thead", null, /* @__PURE__ */ e.createElement("tr", null, /* @__PURE__ */ e.createElement("th", null, "類型"), /* @__PURE__ */ e.createElement("th", null, "標題"), /* @__PURE__ */ e.createElement("th", null, "Score"), /* @__PURE__ */ e.createElement("th", null, "Owner"), /* @__PURE__ */ e.createElement("th", null, "狀態"), /* @__PURE__ */ e.createElement("th", null, "Due"), /* @__PURE__ */ e.createElement("th", null))), /* @__PURE__ */ e.createElement("tbody", null, u.map((m) => {
-    const g = R(m);
-    return /* @__PURE__ */ e.createElement("tr", { key: m.id }, /* @__PURE__ */ e.createElement("td", null, L[m.type]), /* @__PURE__ */ e.createElement("td", null, m.title || "(untitled)"), /* @__PURE__ */ e.createElement("td", null, /* @__PURE__ */ e.createElement("span", { className: `pm-score ${B(g)}` }, g)), /* @__PURE__ */ e.createElement("td", null, m.owner || "—"), /* @__PURE__ */ e.createElement("td", null, I[m.status]), /* @__PURE__ */ e.createElement("td", null, m.dueDate || "—"), /* @__PURE__ */ e.createElement("td", { className: "pm-row-actions" }, /* @__PURE__ */ e.createElement(
+    xe.map((m) => /* @__PURE__ */ e.createElement("option", { key: m, value: m }, O[m]))
+  ))), d.length === 0 ? /* @__PURE__ */ e.createElement("p", { className: "pm-muted" }, "未有項目。") : /* @__PURE__ */ e.createElement("table", { className: "pm-table" }, /* @__PURE__ */ e.createElement("thead", null, /* @__PURE__ */ e.createElement("tr", null, /* @__PURE__ */ e.createElement("th", null, "類型"), /* @__PURE__ */ e.createElement("th", null, "標題"), /* @__PURE__ */ e.createElement("th", null, "Score"), /* @__PURE__ */ e.createElement("th", null, "Owner"), /* @__PURE__ */ e.createElement("th", null, "狀態"), /* @__PURE__ */ e.createElement("th", null, "Due"), /* @__PURE__ */ e.createElement("th", null))), /* @__PURE__ */ e.createElement("tbody", null, d.map((m) => {
+    const g = $(m);
+    return /* @__PURE__ */ e.createElement("tr", { key: m.id }, /* @__PURE__ */ e.createElement("td", null, V[m.type]), /* @__PURE__ */ e.createElement("td", null, m.title || "(untitled)"), /* @__PURE__ */ e.createElement("td", null, /* @__PURE__ */ e.createElement("span", { className: `pm-score ${Q(g)}` }, g)), /* @__PURE__ */ e.createElement("td", null, m.owner || "—"), /* @__PURE__ */ e.createElement("td", null, O[m.status]), /* @__PURE__ */ e.createElement("td", null, m.dueDate || "—"), /* @__PURE__ */ e.createElement("td", { className: "pm-row-actions" }, /* @__PURE__ */ e.createElement(
       "button",
       {
         type: "button",
@@ -892,44 +983,44 @@ function Pe({
         type: "button",
         className: "pm-icon-btn",
         title: "刪除",
-        onClick: () => c(m.id)
+        onClick: () => s(m.id)
       },
       "✕"
     )));
-  }))), s && /* @__PURE__ */ e.createElement(
-    Be,
+  }))), c && /* @__PURE__ */ e.createElement(
+    tt,
     {
-      item: s,
-      onSave: h,
+      item: c,
+      onSave: k,
       onClose: () => E(null)
     }
   ));
 }
-function Be({
+function tt({
   item: t,
   onSave: n,
-  onClose: r
+  onClose: a
 }) {
-  const [o, i] = y(t), b = R(o);
-  return /* @__PURE__ */ e.createElement(ue, { title: "RAID 項目", onClose: r }, /* @__PURE__ */ e.createElement("label", { className: "pm-field" }, /* @__PURE__ */ e.createElement("span", null, "類型"), /* @__PURE__ */ e.createElement(
+  const [r, l] = N(t), b = $(r);
+  return /* @__PURE__ */ e.createElement(we, { title: "RAID 項目", onClose: a }, /* @__PURE__ */ e.createElement("label", { className: "pm-field" }, /* @__PURE__ */ e.createElement("span", null, "類型"), /* @__PURE__ */ e.createElement(
     "select",
     {
-      value: o.type,
-      onChange: (s) => i({ ...o, type: s.target.value })
+      value: r.type,
+      onChange: (c) => l({ ...r, type: c.target.value })
     },
-    pe.map((s) => /* @__PURE__ */ e.createElement("option", { key: s, value: s }, L[s]))
+    be.map((c) => /* @__PURE__ */ e.createElement("option", { key: c, value: c }, V[c]))
   )), /* @__PURE__ */ e.createElement("label", { className: "pm-field" }, /* @__PURE__ */ e.createElement("span", null, "標題"), /* @__PURE__ */ e.createElement(
     "input",
     {
-      value: o.title,
-      onChange: (s) => i({ ...o, title: s.target.value })
+      value: r.title,
+      onChange: (c) => l({ ...r, title: c.target.value })
     }
   )), /* @__PURE__ */ e.createElement("label", { className: "pm-field" }, /* @__PURE__ */ e.createElement("span", null, "描述"), /* @__PURE__ */ e.createElement(
     "textarea",
     {
       rows: 3,
-      value: o.description,
-      onChange: (s) => i({ ...o, description: s.target.value })
+      value: r.description,
+      onChange: (c) => l({ ...r, description: c.target.value })
     }
   )), /* @__PURE__ */ e.createElement("div", { className: "pm-field-row" }, /* @__PURE__ */ e.createElement("label", { className: "pm-field" }, /* @__PURE__ */ e.createElement("span", null, "Impact (1–5)"), /* @__PURE__ */ e.createElement(
     "input",
@@ -937,8 +1028,8 @@ function Be({
       type: "number",
       min: 1,
       max: 5,
-      value: o.impact,
-      onChange: (s) => i({ ...o, impact: Number(s.target.value) || 1 })
+      value: r.impact,
+      onChange: (c) => l({ ...r, impact: Number(c.target.value) || 1 })
     }
   )), /* @__PURE__ */ e.createElement("label", { className: "pm-field" }, /* @__PURE__ */ e.createElement("span", null, "Probability (1–5)"), /* @__PURE__ */ e.createElement(
     "input",
@@ -946,82 +1037,82 @@ function Be({
       type: "number",
       min: 1,
       max: 5,
-      value: o.probability,
-      onChange: (s) => i({ ...o, probability: Number(s.target.value) || 1 })
+      value: r.probability,
+      onChange: (c) => l({ ...r, probability: Number(c.target.value) || 1 })
     }
-  )), /* @__PURE__ */ e.createElement("div", { className: "pm-field" }, /* @__PURE__ */ e.createElement("span", null, "Score"), /* @__PURE__ */ e.createElement("span", { className: `pm-score ${B(b)}` }, b))), /* @__PURE__ */ e.createElement("label", { className: "pm-field" }, /* @__PURE__ */ e.createElement("span", null, "對策 / Response"), /* @__PURE__ */ e.createElement(
+  )), /* @__PURE__ */ e.createElement("div", { className: "pm-field" }, /* @__PURE__ */ e.createElement("span", null, "Score"), /* @__PURE__ */ e.createElement("span", { className: `pm-score ${Q(b)}` }, b))), /* @__PURE__ */ e.createElement("label", { className: "pm-field" }, /* @__PURE__ */ e.createElement("span", null, "對策 / Response"), /* @__PURE__ */ e.createElement(
     "textarea",
     {
       rows: 2,
-      value: o.response,
-      onChange: (s) => i({ ...o, response: s.target.value })
+      value: r.response,
+      onChange: (c) => l({ ...r, response: c.target.value })
     }
   )), /* @__PURE__ */ e.createElement("div", { className: "pm-field-row" }, /* @__PURE__ */ e.createElement("label", { className: "pm-field" }, /* @__PURE__ */ e.createElement("span", null, "Owner"), /* @__PURE__ */ e.createElement(
     "input",
     {
-      value: o.owner,
-      onChange: (s) => i({ ...o, owner: s.target.value })
+      value: r.owner,
+      onChange: (c) => l({ ...r, owner: c.target.value })
     }
   )), /* @__PURE__ */ e.createElement("label", { className: "pm-field" }, /* @__PURE__ */ e.createElement("span", null, "狀態"), /* @__PURE__ */ e.createElement(
     "select",
     {
-      value: o.status,
-      onChange: (s) => i({ ...o, status: s.target.value })
+      value: r.status,
+      onChange: (c) => l({ ...r, status: c.target.value })
     },
-    ce.map((s) => /* @__PURE__ */ e.createElement("option", { key: s, value: s }, I[s]))
+    xe.map((c) => /* @__PURE__ */ e.createElement("option", { key: c, value: c }, O[c]))
   )), /* @__PURE__ */ e.createElement("label", { className: "pm-field" }, /* @__PURE__ */ e.createElement("span", null, "Due date"), /* @__PURE__ */ e.createElement(
     "input",
     {
       type: "date",
-      value: o.dueDate,
-      onChange: (s) => i({ ...o, dueDate: s.target.value })
+      value: r.dueDate,
+      onChange: (c) => l({ ...r, dueDate: c.target.value })
     }
-  ))), /* @__PURE__ */ e.createElement("div", { className: "pm-modal-actions" }, /* @__PURE__ */ e.createElement("button", { type: "button", className: "pm-btn", onClick: r }, "取消"), /* @__PURE__ */ e.createElement("button", { type: "button", className: "pm-btn pm-btn-primary", onClick: () => n(o) }, "儲存")));
+  ))), /* @__PURE__ */ e.createElement("div", { className: "pm-modal-actions" }, /* @__PURE__ */ e.createElement("button", { type: "button", className: "pm-btn", onClick: a }, "取消"), /* @__PURE__ */ e.createElement("button", { type: "button", className: "pm-btn pm-btn-primary", onClick: () => n(r) }, "儲存")));
 }
-function We({
+function nt({
   state: t,
   update: n,
-  today: r
+  today: a
 }) {
-  const [o, i] = y(() => P(r)), [b, s] = y(""), E = se(o), w = ne(
-    () => Ee(t, o, (/* @__PURE__ */ new Date()).toISOString()),
-    [t, o]
+  const [r, l] = N(() => q(a)), [b, c] = N(""), E = he(r), y = se(
+    () => De(t, r, (/* @__PURE__ */ new Date()).toISOString()),
+    [t, r]
   );
-  function u(f, p) {
-    n((l) => ({
-      ...l,
-      decisions: l.decisions.map(
-        (a) => a.id === f ? { ...a, ...p } : a
+  function d(f, p) {
+    n((o) => ({
+      ...o,
+      decisions: o.decisions.map(
+        (i) => i.id === f ? { ...i, ...p } : i
       )
     }));
   }
-  function h() {
-    n((f) => ({ ...f, decisions: [...f.decisions, Ge()] }));
+  function k() {
+    n((f) => ({ ...f, decisions: [...f.decisions, Ve()] }));
   }
-  function c(f) {
+  function s(f) {
     n((p) => ({
       ...p,
-      decisions: p.decisions.filter((l) => l.id !== f)
+      decisions: p.decisions.filter((o) => o.id !== f)
     }));
   }
   async function m() {
     try {
-      await navigator.clipboard.writeText(w), s("已複製到剪貼簿"), window.setTimeout(() => s(""), 2e3);
+      await navigator.clipboard.writeText(y), c("已複製到剪貼簿"), window.setTimeout(() => c(""), 2e3);
     } catch {
-      s("複製失敗");
+      c("複製失敗");
     }
   }
   function g() {
-    const f = new Blob([w], { type: "text/markdown;charset=utf-8" }), p = URL.createObjectURL(f), l = document.createElement("a");
-    l.href = p, l.download = `weekly-report-${E.start}.md`, l.click(), URL.revokeObjectURL(p);
+    const f = new Blob([y], { type: "text/markdown;charset=utf-8" }), p = URL.createObjectURL(f), o = document.createElement("a");
+    o.href = p, o.download = `weekly-report-${E.start}.md`, o.click(), URL.revokeObjectURL(p);
   }
   return /* @__PURE__ */ e.createElement("section", null, /* @__PURE__ */ e.createElement("div", { className: "pm-section-head" }, /* @__PURE__ */ e.createElement("h2", null, "Weekly Report"), /* @__PURE__ */ e.createElement("label", { className: "pm-inline-field" }, /* @__PURE__ */ e.createElement("span", null, "星期（任何一日）"), /* @__PURE__ */ e.createElement(
     "input",
     {
       type: "date",
-      value: o,
+      value: r,
       onChange: (f) => {
-        f.target.value && i(P(f.target.value));
+        f.target.value && l(q(f.target.value));
       }
     }
   ))), /* @__PURE__ */ e.createElement("p", { className: "pm-muted" }, "報告範圍：", E.start, " – ", E.end, "（Mon–Sun）"), /* @__PURE__ */ e.createElement("h3", null, "Decisions needed"), /* @__PURE__ */ e.createElement("div", { className: "pm-decisions" }, t.decisions.length === 0 && /* @__PURE__ */ e.createElement("p", { className: "pm-muted" }, "未有項目。"), t.decisions.map((f) => /* @__PURE__ */ e.createElement("div", { key: f.id, className: "pm-decision-row" }, /* @__PURE__ */ e.createElement(
@@ -1030,21 +1121,21 @@ function We({
       className: "pm-decision-text",
       placeholder: "需要的決定",
       value: f.text,
-      onChange: (p) => u(f.id, { text: p.target.value })
+      onChange: (p) => d(f.id, { text: p.target.value })
     }
   ), /* @__PURE__ */ e.createElement(
     "input",
     {
       placeholder: "Owner",
       value: f.owner,
-      onChange: (p) => u(f.id, { owner: p.target.value })
+      onChange: (p) => d(f.id, { owner: p.target.value })
     }
   ), /* @__PURE__ */ e.createElement(
     "input",
     {
       type: "date",
       value: f.dueDate,
-      onChange: (p) => u(f.id, { dueDate: p.target.value })
+      onChange: (p) => d(f.id, { dueDate: p.target.value })
     }
   ), /* @__PURE__ */ e.createElement(
     "button",
@@ -1052,59 +1143,86 @@ function We({
       type: "button",
       className: "pm-icon-btn",
       title: "刪除",
-      onClick: () => c(f.id)
+      onClick: () => s(f.id)
     },
     "✕"
-  ))), /* @__PURE__ */ e.createElement("button", { type: "button", className: "pm-btn pm-btn-small", onClick: h }, "+ 新增決定")), /* @__PURE__ */ e.createElement("div", { className: "pm-report-actions" }, /* @__PURE__ */ e.createElement("button", { type: "button", className: "pm-btn", onClick: () => void m() }, "複製 Markdown"), /* @__PURE__ */ e.createElement("button", { type: "button", className: "pm-btn", onClick: () => window.print() }, "列印"), /* @__PURE__ */ e.createElement("button", { type: "button", className: "pm-btn", onClick: g }, "下載 .md"), b && /* @__PURE__ */ e.createElement("span", { className: "pm-muted" }, b)), /* @__PURE__ */ e.createElement("pre", { className: "pm-report-preview" }, w));
+  ))), /* @__PURE__ */ e.createElement("button", { type: "button", className: "pm-btn pm-btn-small", onClick: k }, "+ 新增決定")), /* @__PURE__ */ e.createElement("div", { className: "pm-report-actions" }, /* @__PURE__ */ e.createElement("button", { type: "button", className: "pm-btn", onClick: () => void m() }, "複製 Markdown"), /* @__PURE__ */ e.createElement("button", { type: "button", className: "pm-btn", onClick: () => window.print() }, "列印"), /* @__PURE__ */ e.createElement("button", { type: "button", className: "pm-btn", onClick: g }, "下載 .md"), b && /* @__PURE__ */ e.createElement("span", { className: "pm-muted" }, b)), /* @__PURE__ */ e.createElement("pre", { className: "pm-report-preview" }, y));
 }
-function ue({
+function at() {
+  return /* @__PURE__ */ e.createElement("div", { className: "pm-legend", "aria-label": "RAG legend" }, /* @__PURE__ */ e.createElement("span", null, /* @__PURE__ */ e.createElement("span", { className: "pm-rag-green" }, "🟢"), " 按計劃"), /* @__PURE__ */ e.createElement("span", null, /* @__PURE__ */ e.createElement("span", { className: "pm-rag-amber" }, "🟡"), " 需注意（at risk / 過期 ≤ threshold）"), /* @__PURE__ */ e.createElement("span", null, /* @__PURE__ */ e.createElement("span", { className: "pm-rag-red" }, "🔴"), " 有風險（blocked / 過期 > threshold）"));
+}
+function rt({ onClose: t }) {
+  const [n, a] = N(0), r = n === K.length - 1, l = K[n];
+  return /* @__PURE__ */ e.createElement("div", { className: "pm-modal-backdrop" }, /* @__PURE__ */ e.createElement(
+    "div",
+    {
+      className: "pm-modal pm-guide",
+      role: "dialog",
+      "aria-modal": "true",
+      "aria-labelledby": "pm-guide-title"
+    },
+    /* @__PURE__ */ e.createElement("div", { className: "pm-guide-steps", "aria-hidden": "true" }, K.map((b, c) => /* @__PURE__ */ e.createElement("span", { key: c, className: `pm-guide-dot ${c === n ? "is-active" : ""}` }))),
+    /* @__PURE__ */ e.createElement("h3", { id: "pm-guide-title" }, l.title),
+    /* @__PURE__ */ e.createElement("p", { className: "pm-guide-body" }, l.body),
+    /* @__PURE__ */ e.createElement("div", { className: "pm-modal-actions" }, /* @__PURE__ */ e.createElement("button", { type: "button", className: "pm-btn", onClick: t }, "跳過"), n > 0 && /* @__PURE__ */ e.createElement("button", { type: "button", className: "pm-btn", onClick: () => a((b) => b - 1) }, "上一步"), r ? /* @__PURE__ */ e.createElement("button", { type: "button", className: "pm-btn pm-btn-primary", onClick: t }, "開始使用") : /* @__PURE__ */ e.createElement(
+      "button",
+      {
+        type: "button",
+        className: "pm-btn pm-btn-primary",
+        onClick: () => a((b) => b + 1)
+      },
+      "下一步"
+    ))
+  ));
+}
+function we({
   title: t,
   onClose: n,
-  children: r
+  children: a
 }) {
   return /* @__PURE__ */ e.createElement(
     "div",
     {
       className: "pm-modal-backdrop",
-      onMouseDown: (o) => {
-        o.target === o.currentTarget && n();
+      onMouseDown: (r) => {
+        r.target === r.currentTarget && n();
       }
     },
-    /* @__PURE__ */ e.createElement("div", { className: "pm-modal", role: "dialog", "aria-modal": "true" }, /* @__PURE__ */ e.createElement("div", { className: "pm-modal-head" }, /* @__PURE__ */ e.createElement("h3", null, t), /* @__PURE__ */ e.createElement("button", { type: "button", className: "pm-icon-btn", onClick: n, "aria-label": "關閉" }, "✕")), r)
+    /* @__PURE__ */ e.createElement("div", { className: "pm-modal", role: "dialog", "aria-modal": "true" }, /* @__PURE__ */ e.createElement("div", { className: "pm-modal-head" }, /* @__PURE__ */ e.createElement("h3", null, t), /* @__PURE__ */ e.createElement("button", { type: "button", className: "pm-icon-btn", onClick: n, "aria-label": "關閉" }, "✕")), a)
   );
 }
-const Je = "#plugin-pm-cockpit .pm-app{--pm-bg: #f6f7f9;--pm-card: #ffffff;--pm-border: #e2e5ea;--pm-text: #1f2937;--pm-muted: #6b7280;--pm-primary: #1f4d3a;--pm-primary-strong: #163a2b;--pm-green: #16a34a;--pm-amber: #d97706;--pm-red: #dc2626;font-family:Segoe UI,PingFang TC,Microsoft JhengHei,system-ui,-apple-system,sans-serif;font-size:14px;line-height:1.45;color:var(--pm-text);background:var(--pm-bg);min-height:100vh;padding:16px 20px 32px;box-sizing:border-box}#plugin-pm-cockpit .pm-app *{box-sizing:border-box}#plugin-pm-cockpit .pm-loading{padding:40px;text-align:center;color:var(--pm-muted)}#plugin-pm-cockpit .pm-header{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:12px}#plugin-pm-cockpit .pm-header-main{flex:1 1 360px}#plugin-pm-cockpit .pm-title-input{width:100%;max-width:560px;font-size:22px;font-weight:700;color:var(--pm-text);background:transparent;border:1px solid transparent;border-radius:6px;padding:4px 6px;margin-left:-6px}#plugin-pm-cockpit .pm-title-input:hover,#plugin-pm-cockpit .pm-title-input:focus{border-color:var(--pm-border);background:var(--pm-card);outline:none}#plugin-pm-cockpit .pm-sub{margin-top:4px;color:var(--pm-muted);font-size:13px}#plugin-pm-cockpit .pm-header-side{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}#plugin-pm-cockpit .pm-toolbar{display:flex;gap:8px;flex-wrap:wrap}#plugin-pm-cockpit .pm-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;font-size:13px;font-weight:600;color:var(--pm-text);background:var(--pm-card);border:1px solid var(--pm-border);border-radius:7px;cursor:pointer}#plugin-pm-cockpit .pm-btn:hover{background:#eef1f4}#plugin-pm-cockpit .pm-btn-primary{background:var(--pm-primary);border-color:var(--pm-primary);color:#fff}#plugin-pm-cockpit .pm-btn-primary:hover{background:var(--pm-primary-strong)}#plugin-pm-cockpit .pm-btn-small{padding:5px 10px;font-size:12px}#plugin-pm-cockpit .pm-icon-btn{border:0;background:transparent;color:var(--pm-muted);cursor:pointer;padding:2px 4px;border-radius:4px;font-size:13px;line-height:1}#plugin-pm-cockpit .pm-icon-btn:hover{background:#e8ebef;color:var(--pm-text)}#plugin-pm-cockpit .pm-tabs{display:flex;gap:4px;border-bottom:1px solid var(--pm-border);margin-bottom:16px;flex-wrap:wrap}#plugin-pm-cockpit .pm-tab{border:0;background:transparent;padding:9px 14px;font-size:14px;font-weight:600;color:var(--pm-muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}#plugin-pm-cockpit .pm-tab:hover{color:var(--pm-text)}#plugin-pm-cockpit .pm-tab.is-active{color:var(--pm-primary);border-bottom-color:var(--pm-primary)}#plugin-pm-cockpit .pm-body{background:var(--pm-card);border:1px solid var(--pm-border);border-radius:10px;padding:16px}#plugin-pm-cockpit .pm-section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}#plugin-pm-cockpit .pm-section-head h2{margin:0;font-size:17px}#plugin-pm-cockpit .pm-app h3{margin:18px 0 8px;font-size:14px;color:var(--pm-text)}#plugin-pm-cockpit .pm-muted{color:var(--pm-muted);font-size:13px;margin:6px 0}#plugin-pm-cockpit .pm-rag-badge{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:700;background:#eef1f4}#plugin-pm-cockpit .pm-rag-green{color:var(--pm-green)}#plugin-pm-cockpit .pm-rag-amber{color:var(--pm-amber)}#plugin-pm-cockpit .pm-rag-red{color:var(--pm-red)}#plugin-pm-cockpit .pm-rag-badge.pm-rag-green{background:#e7f6ea}#plugin-pm-cockpit .pm-rag-badge.pm-rag-amber{background:#fdf1e0}#plugin-pm-cockpit .pm-rag-badge.pm-rag-red{background:#fde9e9}#plugin-pm-cockpit .pm-matrix-wrap{overflow-x:auto}#plugin-pm-cockpit .pm-matrix{width:100%;border-collapse:collapse;min-width:720px}#plugin-pm-cockpit .pm-matrix th,#plugin-pm-cockpit .pm-matrix td{border:1px solid var(--pm-border);padding:6px;text-align:left;vertical-align:top}#plugin-pm-cockpit .pm-matrix thead th{background:#f1f4f7;font-size:12px;text-transform:uppercase;letter-spacing:.02em;color:#4b5563}#plugin-pm-cockpit .pm-matrix-corner{width:150px}#plugin-pm-cockpit .pm-flow-cell{width:150px;background:#fafbfc;font-weight:600;font-size:13px}#plugin-pm-cockpit .pm-th-actions{display:inline-flex;gap:2px;margin-left:6px;float:right}#plugin-pm-cockpit .pm-matrix-cell{padding:4px!important}#plugin-pm-cockpit .pm-cell-btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:54px;padding:6px 7px;border:1px solid var(--pm-border);border-left-width:4px;border-radius:6px;background:#fff;cursor:pointer;text-align:left;font-size:12px;color:var(--pm-text)}#plugin-pm-cockpit .pm-cell-btn:hover{background:#f4f7f9}#plugin-pm-cockpit .pm-cell-btn.pm-rag-green{border-left-color:var(--pm-green)}#plugin-pm-cockpit .pm-cell-btn.pm-rag-amber{border-left-color:var(--pm-amber)}#plugin-pm-cockpit .pm-cell-btn.pm-rag-red{border-left-color:var(--pm-red)}#plugin-pm-cockpit .pm-cell-rag{font-size:12px}#plugin-pm-cockpit .pm-cell-status{font-weight:600}#plugin-pm-cockpit .pm-cell-owner,#plugin-pm-cockpit .pm-cell-date{color:var(--pm-muted);font-size:11px}#plugin-pm-cockpit .pm-gates{display:grid;gap:12px}#plugin-pm-cockpit .pm-gate-card{border:1px solid var(--pm-border);border-left-width:4px;border-radius:8px;padding:12px}#plugin-pm-cockpit .pm-gate-card.pm-rag-border-green{border-left-color:var(--pm-green)}#plugin-pm-cockpit .pm-gate-card.pm-rag-border-amber{border-left-color:var(--pm-amber)}#plugin-pm-cockpit .pm-gate-card.pm-rag-border-red{border-left-color:var(--pm-red)}#plugin-pm-cockpit .pm-gate-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}#plugin-pm-cockpit .pm-gate-name{flex:1;font-size:15px;font-weight:700;border:1px solid transparent;background:transparent;padding:4px 6px;border-radius:5px;color:var(--pm-text)}#plugin-pm-cockpit .pm-gate-name:hover,#plugin-pm-cockpit .pm-gate-name:focus{border-color:var(--pm-border);outline:none}#plugin-pm-cockpit .pm-gate-meta{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:8px;font-size:12px;color:var(--pm-muted)}#plugin-pm-cockpit .pm-countdown{font-weight:600;color:var(--pm-text)}#plugin-pm-cockpit .pm-checklist-count{margin-left:auto;font-weight:600;color:var(--pm-text)}#plugin-pm-cockpit .pm-checklist{display:flex;flex-direction:column;gap:4px}#plugin-pm-cockpit .pm-check-row{display:flex;align-items:center;gap:6px}#plugin-pm-cockpit .pm-check-row input[type=checkbox]{width:16px;height:16px;flex:0 0 auto}#plugin-pm-cockpit .pm-check-text{flex:1;border:1px solid transparent;background:transparent;padding:4px 6px;border-radius:5px;font-size:13px;color:var(--pm-text)}#plugin-pm-cockpit .pm-check-text:hover,#plugin-pm-cockpit .pm-check-text:focus{border-color:var(--pm-border);background:#fff;outline:none}#plugin-pm-cockpit .pm-table{width:100%;border-collapse:collapse;font-size:13px}#plugin-pm-cockpit .pm-table th,#plugin-pm-cockpit .pm-table td{border-bottom:1px solid var(--pm-border);padding:7px 8px;text-align:left}#plugin-pm-cockpit .pm-table th{font-size:12px;color:var(--pm-muted);font-weight:600}#plugin-pm-cockpit .pm-row-actions{white-space:nowrap}#plugin-pm-cockpit .pm-score{display:inline-block;min-width:26px;text-align:center;padding:2px 6px;border-radius:999px;font-size:12px;font-weight:700}#plugin-pm-cockpit .pm-score-low{background:#e7f6ea;color:var(--pm-green)}#plugin-pm-cockpit .pm-score-med{background:#fdf1e0;color:var(--pm-amber)}#plugin-pm-cockpit .pm-score-high{background:#fde9e9;color:var(--pm-red)}#plugin-pm-cockpit .pm-filters{display:flex;gap:14px;flex-wrap:wrap;margin:14px 0 8px}#plugin-pm-cockpit .pm-inline-field{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--pm-muted)}#plugin-pm-cockpit .pm-inline-field input,#plugin-pm-cockpit .pm-inline-field select{font-size:13px;padding:4px 6px;border:1px solid var(--pm-border);border-radius:5px;color:var(--pm-text);background:#fff}#plugin-pm-cockpit .pm-decisions{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}#plugin-pm-cockpit .pm-decision-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}#plugin-pm-cockpit .pm-decision-text{flex:1 1 260px}#plugin-pm-cockpit .pm-decision-row input{font-size:13px;padding:6px 8px;border:1px solid var(--pm-border);border-radius:6px;color:var(--pm-text)}#plugin-pm-cockpit .pm-report-actions{display:flex;gap:8px;align-items:center;margin:12px 0;flex-wrap:wrap}#plugin-pm-cockpit .pm-report-preview{background:#0f172a;color:#e5e7eb;padding:14px 16px;border-radius:8px;font-size:12px;line-height:1.5;white-space:pre-wrap;overflow-x:auto;font-family:SF Mono,Menlo,Consolas,monospace}#plugin-pm-cockpit .pm-notice{background:#e7f6ea;color:#14532d;border:1px solid #b7e0c0;padding:8px 12px;border-radius:8px;margin-bottom:12px;font-size:13px;cursor:pointer}#plugin-pm-cockpit .pm-modal-backdrop{position:fixed;inset:0;z-index:1000;background:#0f172a73;display:flex;align-items:center;justify-content:center;padding:20px}#plugin-pm-cockpit .pm-modal{width:100%;max-width:560px;max-height:calc(100vh - 40px);overflow:auto;background:#fff;border-radius:12px;padding:18px 20px;box-shadow:0 24px 64px #00000040}#plugin-pm-cockpit .pm-modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}#plugin-pm-cockpit .pm-modal-head h3{margin:0;font-size:16px}#plugin-pm-cockpit .pm-field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;font-size:12px;color:var(--pm-muted)}#plugin-pm-cockpit .pm-field input,#plugin-pm-cockpit .pm-field select,#plugin-pm-cockpit .pm-field textarea{font-size:14px;padding:7px 9px;border:1px solid var(--pm-border);border-radius:6px;color:var(--pm-text);font-family:inherit}#plugin-pm-cockpit .pm-field-row{display:flex;gap:10px;flex-wrap:wrap}#plugin-pm-cockpit .pm-field-row .pm-field{flex:1 1 120px}#plugin-pm-cockpit .pm-modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}@media print{#plugin-pm-cockpit .pm-header-side,#plugin-pm-cockpit .pm-tabs,#plugin-pm-cockpit .pm-decisions,#plugin-pm-cockpit .pm-report-actions,#plugin-pm-cockpit .pm-section-head,#plugin-pm-cockpit .pm-notice{display:none!important}#plugin-pm-cockpit .pm-app{background:#fff;padding:0}#plugin-pm-cockpit .pm-body{border:0;padding:0}#plugin-pm-cockpit .pm-report-preview{background:#fff;color:#111;padding:0;font-size:12px}}", Ye = "1.0.0", He = {
-  version: Ye
+const ot = "#plugin-pm-cockpit .pm-app{--pm-bg: #f6f7f9;--pm-card: #ffffff;--pm-border: #e2e5ea;--pm-text: #1f2937;--pm-muted: #6b7280;--pm-primary: #1f4d3a;--pm-primary-strong: #163a2b;--pm-green: #16a34a;--pm-amber: #d97706;--pm-red: #dc2626;font-family:Segoe UI,PingFang TC,Microsoft JhengHei,system-ui,-apple-system,sans-serif;font-size:14px;line-height:1.45;color:var(--pm-text);background:var(--pm-bg);min-height:100vh;padding:16px 20px 32px;box-sizing:border-box}#plugin-pm-cockpit .pm-app *{box-sizing:border-box}#plugin-pm-cockpit .pm-loading{padding:40px;text-align:center;color:var(--pm-muted)}#plugin-pm-cockpit .pm-header{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:12px}#plugin-pm-cockpit .pm-header-main{flex:1 1 360px}#plugin-pm-cockpit .pm-title-input{width:100%;max-width:560px;font-size:22px;font-weight:700;color:var(--pm-text);background:transparent;border:1px solid transparent;border-radius:6px;padding:4px 6px;margin-left:-6px}#plugin-pm-cockpit .pm-title-input:hover,#plugin-pm-cockpit .pm-title-input:focus{border-color:var(--pm-border);background:var(--pm-card);outline:none}#plugin-pm-cockpit .pm-sub{margin-top:4px;color:var(--pm-muted);font-size:13px}#plugin-pm-cockpit .pm-header-side{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}#plugin-pm-cockpit .pm-toolbar{display:flex;gap:8px;flex-wrap:wrap}#plugin-pm-cockpit .pm-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;font-size:13px;font-weight:600;color:var(--pm-text);background:var(--pm-card);border:1px solid var(--pm-border);border-radius:7px;cursor:pointer}#plugin-pm-cockpit .pm-btn:hover{background:#eef1f4}#plugin-pm-cockpit .pm-btn-primary{background:var(--pm-primary);border-color:var(--pm-primary);color:#fff}#plugin-pm-cockpit .pm-btn-primary:hover{background:var(--pm-primary-strong)}#plugin-pm-cockpit .pm-btn-small{padding:5px 10px;font-size:12px}#plugin-pm-cockpit .pm-icon-btn{border:0;background:transparent;color:var(--pm-muted);cursor:pointer;padding:2px 4px;border-radius:4px;font-size:13px;line-height:1}#plugin-pm-cockpit .pm-icon-btn:hover{background:#e8ebef;color:var(--pm-text)}#plugin-pm-cockpit .pm-tabs{display:flex;gap:4px;border-bottom:1px solid var(--pm-border);margin-bottom:16px;flex-wrap:wrap}#plugin-pm-cockpit .pm-tab{border:0;background:transparent;padding:9px 14px;font-size:14px;font-weight:600;color:var(--pm-muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}#plugin-pm-cockpit .pm-tab:hover{color:var(--pm-text)}#plugin-pm-cockpit .pm-tab.is-active{color:var(--pm-primary);border-bottom-color:var(--pm-primary)}#plugin-pm-cockpit .pm-body{background:var(--pm-card);border:1px solid var(--pm-border);border-radius:10px;padding:16px}#plugin-pm-cockpit .pm-section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}#plugin-pm-cockpit .pm-section-head h2{margin:0;font-size:17px}#plugin-pm-cockpit .pm-app h3{margin:18px 0 8px;font-size:14px;color:var(--pm-text)}#plugin-pm-cockpit .pm-muted{color:var(--pm-muted);font-size:13px;margin:6px 0}#plugin-pm-cockpit .pm-rag-badge{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:700;background:#eef1f4}#plugin-pm-cockpit .pm-rag-green{color:var(--pm-green)}#plugin-pm-cockpit .pm-rag-amber{color:var(--pm-amber)}#plugin-pm-cockpit .pm-rag-red{color:var(--pm-red)}#plugin-pm-cockpit .pm-rag-badge.pm-rag-green{background:#e7f6ea}#plugin-pm-cockpit .pm-rag-badge.pm-rag-amber{background:#fdf1e0}#plugin-pm-cockpit .pm-rag-badge.pm-rag-red{background:#fde9e9}#plugin-pm-cockpit .pm-matrix-wrap{overflow-x:auto}#plugin-pm-cockpit .pm-matrix{width:100%;border-collapse:collapse;min-width:720px}#plugin-pm-cockpit .pm-matrix th,#plugin-pm-cockpit .pm-matrix td{border:1px solid var(--pm-border);padding:6px;text-align:left;vertical-align:top}#plugin-pm-cockpit .pm-matrix thead th{background:#f1f4f7;font-size:12px;text-transform:uppercase;letter-spacing:.02em;color:#4b5563}#plugin-pm-cockpit .pm-matrix-corner{width:150px}#plugin-pm-cockpit .pm-flow-cell{width:150px;background:#fafbfc;font-weight:600;font-size:13px}#plugin-pm-cockpit .pm-th-actions{display:inline-flex;gap:2px;margin-left:6px;float:right}#plugin-pm-cockpit .pm-matrix-cell{padding:4px!important}#plugin-pm-cockpit .pm-cell-btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:54px;padding:6px 7px;border:1px solid var(--pm-border);border-left-width:4px;border-radius:6px;background:#fff;cursor:pointer;text-align:left;font-size:12px;color:var(--pm-text)}#plugin-pm-cockpit .pm-cell-btn:hover{background:#f4f7f9}#plugin-pm-cockpit .pm-cell-btn.pm-rag-green{border-left-color:var(--pm-green)}#plugin-pm-cockpit .pm-cell-btn.pm-rag-amber{border-left-color:var(--pm-amber)}#plugin-pm-cockpit .pm-cell-btn.pm-rag-red{border-left-color:var(--pm-red)}#plugin-pm-cockpit .pm-cell-rag{font-size:12px}#plugin-pm-cockpit .pm-cell-status{font-weight:600}#plugin-pm-cockpit .pm-cell-owner,#plugin-pm-cockpit .pm-cell-date{color:var(--pm-muted);font-size:11px}#plugin-pm-cockpit .pm-gates{display:grid;gap:12px}#plugin-pm-cockpit .pm-gate-card{border:1px solid var(--pm-border);border-left-width:4px;border-radius:8px;padding:12px}#plugin-pm-cockpit .pm-gate-card.pm-rag-border-green{border-left-color:var(--pm-green)}#plugin-pm-cockpit .pm-gate-card.pm-rag-border-amber{border-left-color:var(--pm-amber)}#plugin-pm-cockpit .pm-gate-card.pm-rag-border-red{border-left-color:var(--pm-red)}#plugin-pm-cockpit .pm-gate-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}#plugin-pm-cockpit .pm-gate-name{flex:1;font-size:15px;font-weight:700;border:1px solid transparent;background:transparent;padding:4px 6px;border-radius:5px;color:var(--pm-text)}#plugin-pm-cockpit .pm-gate-name:hover,#plugin-pm-cockpit .pm-gate-name:focus{border-color:var(--pm-border);outline:none}#plugin-pm-cockpit .pm-gate-meta{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:8px;font-size:12px;color:var(--pm-muted)}#plugin-pm-cockpit .pm-countdown{font-weight:600;color:var(--pm-text)}#plugin-pm-cockpit .pm-checklist-count{margin-left:auto;font-weight:600;color:var(--pm-text)}#plugin-pm-cockpit .pm-checklist{display:flex;flex-direction:column;gap:4px}#plugin-pm-cockpit .pm-check-row{display:flex;align-items:center;gap:6px}#plugin-pm-cockpit .pm-check-row input[type=checkbox]{width:16px;height:16px;flex:0 0 auto}#plugin-pm-cockpit .pm-check-text{flex:1;border:1px solid transparent;background:transparent;padding:4px 6px;border-radius:5px;font-size:13px;color:var(--pm-text)}#plugin-pm-cockpit .pm-check-text:hover,#plugin-pm-cockpit .pm-check-text:focus{border-color:var(--pm-border);background:#fff;outline:none}#plugin-pm-cockpit .pm-table{width:100%;border-collapse:collapse;font-size:13px}#plugin-pm-cockpit .pm-table th,#plugin-pm-cockpit .pm-table td{border-bottom:1px solid var(--pm-border);padding:7px 8px;text-align:left}#plugin-pm-cockpit .pm-table th{font-size:12px;color:var(--pm-muted);font-weight:600}#plugin-pm-cockpit .pm-row-actions{white-space:nowrap}#plugin-pm-cockpit .pm-score{display:inline-block;min-width:26px;text-align:center;padding:2px 6px;border-radius:999px;font-size:12px;font-weight:700}#plugin-pm-cockpit .pm-score-low{background:#e7f6ea;color:var(--pm-green)}#plugin-pm-cockpit .pm-score-med{background:#fdf1e0;color:var(--pm-amber)}#plugin-pm-cockpit .pm-score-high{background:#fde9e9;color:var(--pm-red)}#plugin-pm-cockpit .pm-filters{display:flex;gap:14px;flex-wrap:wrap;margin:14px 0 8px}#plugin-pm-cockpit .pm-inline-field{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--pm-muted)}#plugin-pm-cockpit .pm-inline-field input,#plugin-pm-cockpit .pm-inline-field select{font-size:13px;padding:4px 6px;border:1px solid var(--pm-border);border-radius:5px;color:var(--pm-text);background:#fff}#plugin-pm-cockpit .pm-decisions{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}#plugin-pm-cockpit .pm-decision-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}#plugin-pm-cockpit .pm-decision-text{flex:1 1 260px}#plugin-pm-cockpit .pm-decision-row input{font-size:13px;padding:6px 8px;border:1px solid var(--pm-border);border-radius:6px;color:var(--pm-text)}#plugin-pm-cockpit .pm-report-actions{display:flex;gap:8px;align-items:center;margin:12px 0;flex-wrap:wrap}#plugin-pm-cockpit .pm-report-preview{background:#0f172a;color:#e5e7eb;padding:14px 16px;border-radius:8px;font-size:12px;line-height:1.5;white-space:pre-wrap;overflow-x:auto;font-family:SF Mono,Menlo,Consolas,monospace}#plugin-pm-cockpit .pm-notice{background:#e7f6ea;color:#14532d;border:1px solid #b7e0c0;padding:8px 12px;border-radius:8px;margin-bottom:12px;font-size:13px;cursor:pointer}#plugin-pm-cockpit .pm-modal-backdrop{position:fixed;inset:0;z-index:1000;background:#0f172a73;display:flex;align-items:center;justify-content:center;padding:20px}#plugin-pm-cockpit .pm-modal{width:100%;max-width:560px;max-height:calc(100vh - 40px);overflow:auto;background:#fff;border-radius:12px;padding:18px 20px;box-shadow:0 24px 64px #00000040}#plugin-pm-cockpit .pm-modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}#plugin-pm-cockpit .pm-modal-head h3{margin:0;font-size:16px}#plugin-pm-cockpit .pm-field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;font-size:12px;color:var(--pm-muted)}#plugin-pm-cockpit .pm-field input,#plugin-pm-cockpit .pm-field select,#plugin-pm-cockpit .pm-field textarea{font-size:14px;padding:7px 9px;border:1px solid var(--pm-border);border-radius:6px;color:var(--pm-text);font-family:inherit}#plugin-pm-cockpit .pm-field-row{display:flex;gap:10px;flex-wrap:wrap}#plugin-pm-cockpit .pm-field-row .pm-field{flex:1 1 120px}#plugin-pm-cockpit .pm-modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}@media print{#plugin-pm-cockpit .pm-header-side,#plugin-pm-cockpit .pm-tabs,#plugin-pm-cockpit .pm-decisions,#plugin-pm-cockpit .pm-report-actions,#plugin-pm-cockpit .pm-section-head,#plugin-pm-cockpit .pm-notice{display:none!important}#plugin-pm-cockpit .pm-app{background:#fff;padding:0}#plugin-pm-cockpit .pm-body{border:0;padding:0}#plugin-pm-cockpit .pm-report-preview{background:#fff;color:#111;padding:0;font-size:12px}}#plugin-pm-cockpit .pm-title{font-size:22px;font-weight:700;cursor:text;display:inline-block;padding:4px 6px;margin:0 0 0 -6px;border:1px solid transparent;border-radius:6px}#plugin-pm-cockpit .pm-title:hover{border-color:var(--pm-border);background:var(--pm-card)}#plugin-pm-cockpit .pm-tab-hint{color:var(--pm-muted);font-size:12.5px;margin:-8px 0 8px}#plugin-pm-cockpit .pm-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--pm-muted);margin:0 0 12px}#plugin-pm-cockpit .pm-menu-wrap{position:relative}#plugin-pm-cockpit .pm-btn-icon{font-size:18px;line-height:1;padding:6px 10px}#plugin-pm-cockpit .pm-menu-pop{position:absolute;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--pm-border);border-radius:8px;box-shadow:0 8px 24px #0000001f;min-width:160px;padding:4px;z-index:50;display:flex;flex-direction:column}#plugin-pm-cockpit .pm-menu-item{text-align:left;border:0;background:transparent;padding:8px 10px;font-size:13px;color:var(--pm-text);cursor:pointer;border-radius:6px}#plugin-pm-cockpit .pm-menu-item:hover{background:#eef1f4}#plugin-pm-cockpit .pm-disclosure{position:relative}#plugin-pm-cockpit .pm-disclosure summary{list-style:none}#plugin-pm-cockpit .pm-disclosure summary::-webkit-details-marker{display:none}#plugin-pm-cockpit .pm-disclosure-body{position:absolute;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--pm-border);border-radius:8px;padding:10px 12px;box-shadow:0 8px 24px #0000001f;z-index:50;white-space:nowrap}#plugin-pm-cockpit .pm-guide h3{margin:6px 0 8px;font-size:17px}#plugin-pm-cockpit .pm-guide-steps{display:flex;gap:5px;margin-bottom:10px}#plugin-pm-cockpit .pm-guide-dot{width:6px;height:6px;border-radius:999px;background:#d1d5db}#plugin-pm-cockpit .pm-guide-dot.is-active{background:var(--pm-primary)}#plugin-pm-cockpit .pm-guide-body{white-space:pre-line;color:#374151;font-size:14px;line-height:1.55;min-height:110px;margin:0}@media (hover: hover){#plugin-pm-cockpit .pm-th-actions,#plugin-pm-cockpit .pm-row-actions{opacity:0;transition:opacity .12s ease}#plugin-pm-cockpit th:hover>.pm-th-actions,#plugin-pm-cockpit tr:hover>.pm-row-actions,#plugin-pm-cockpit .pm-th-actions:focus-within,#plugin-pm-cockpit .pm-row-actions:focus-within{opacity:1}}", it = "1.1.0", lt = {
+  version: it
 };
-let A = null, D = null, N = null;
-const Ke = (t) => {
-  const n = t.querySelector(`#${_}`);
+let C = null, M = null, R = null;
+const pt = (t) => {
+  const n = t.querySelector(`#${L}`);
   if (n) return n;
-  const r = document.createElement("div");
-  return r.id = _, t.appendChild(r), r;
-}, Ve = (t) => {
-  if (N) return;
-  N = document.createElement("style"), N.id = `${_}-style`, N.textContent = Je;
+  const a = document.createElement("div");
+  return a.id = L, t.appendChild(a), a;
+}, ct = (t) => {
+  if (R) return;
+  R = document.createElement("style"), R.id = `${L}-style`, R.textContent = ot;
   const n = t.getRootNode();
-  (n instanceof ShadowRoot ? n : document.head).appendChild(N);
-}, Xe = {
-  id: le,
+  (n instanceof ShadowRoot ? n : document.head).appendChild(R);
+}, dt = {
+  id: ge,
   name: "PM Cockpit",
-  version: He.version,
+  version: lt.version,
   mount(t, n) {
-    Ve(t);
-    const r = Ke(t);
-    D = r, A && A.unmount(), A = ge(r), A.render(
-      /* @__PURE__ */ e.createElement(e.StrictMode, null, /* @__PURE__ */ e.createElement(Ue, { context: n }))
+    ct(t);
+    const a = pt(t);
+    M = a, C && C.unmount(), C = Se(a), C.render(
+      /* @__PURE__ */ e.createElement(e.StrictMode, null, /* @__PURE__ */ e.createElement(qe, { context: n }))
     );
   },
   unmount(t) {
-    A && (A.unmount(), A = null), D && (D.replaceChildren(), D = null);
-    const n = t.querySelector(`#${_}`);
-    n && n.replaceChildren(), N && (N.remove(), N = null);
+    C && (C.unmount(), C = null), M && (M.replaceChildren(), M = null);
+    const n = t.querySelector(`#${L}`);
+    n && n.replaceChildren(), R && (R.remove(), R = null);
   }
 };
 export {
-  Xe as default
+  dt as default
 };
 //# sourceMappingURL=plugin.js.map

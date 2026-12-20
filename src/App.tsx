@@ -14,6 +14,7 @@ import {
   STATUS_ORDER,
   STORAGE_KEY,
   STORAGE_VERSION,
+  UI_STORAGE_KEY,
   type Cell,
   type Gate,
   type ProjectState,
@@ -25,6 +26,36 @@ import {
 } from './types';
 
 type TabKey = 'board' | 'gates' | 'raid' | 'report';
+
+const TAB_HINTS: Record<TabKey, string> = {
+  board: '點擊格仔更新進度；hover flow／stage 名先見到 ✎ 改名同 ✕ 刪除。',
+  gates: '每個 gate 有倒數同 exit criteria checklist；右邊「⋯」可以調過期 threshold。',
+  raid: '記錄風險／假設／問題／依賴；score = impact × probability；Top 5 risks 自動計算。',
+  report: '揀任何一日，自動對齊到該週（Mon–Sun）並生成英文 status report。'
+};
+
+const GUIDE_STEPS: { title: string; body: string }[] = [
+  {
+    title: '歡迎使用 PM Cockpit',
+    body: '一個地方睇晒 EWM 升級項目嘅 readiness：Flow Board、Gates、RAID Log、Weekly Report。\n\n所有資料只存喺呢部機（IndexedDB），可隨時用「⋯」匯出 JSON 備份。'
+  },
+  {
+    title: 'RAG 點睇',
+    body: '🟢 按計劃：done / on track，或者未到期。\n🟡 需注意：at risk，或者過咗期但 ≤ threshold 日。\n🔴 有風險：blocked，或者過期超過 threshold 日（預設 7 日）。'
+  },
+  {
+    title: 'Flow Readiness Board',
+    body: '8 個 flow × 5 個 stage 嘅矩陣。點擊任何一格可以改 status / owner / 日期 / 備註。\n\n將滑鼠移到 flow 或 stage 名上面，先會出現 ✎（改名）同 ✕（刪除）。'
+  },
+  {
+    title: 'Gates / RAID',
+    body: 'Gates：每個 milestone 有倒數同 exit criteria checklist。\nRAID：記錄風險、假設、問題、依賴；score = impact × probability；Top 5 risks 自動計算。'
+  },
+  {
+    title: 'Weekly Report',
+    body: '揀任何一日，系統自動對齊到該週（Mon–Sun），生成英文 Markdown status report，可以複製、列印或下載。'
+  }
+];
 
 type Updater = (updater: (prev: ProjectState) => ProjectState) => void;
 
@@ -66,6 +97,10 @@ export default function App({ context }: AppProps) {
   const skipSaveRef = useRef(true);
   const importInputRef = useRef<HTMLInputElement | null>(null);
   const [notice, setNotice] = useState('');
+  const [showGuide, setShowGuide] = useState(false);
+  const [editingTitle, setEditingTitle] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -82,6 +117,11 @@ export default function App({ context }: AppProps) {
           const seeded = createSeedState();
           setState(seeded);
           await context.storage.save(STORAGE_KEY, seeded, STORAGE_VERSION);
+        }
+
+        const ui = await context.storage.get<{ onboardingDone?: boolean }>(UI_STORAGE_KEY);
+        if (!cancelled && !ui?.onboardingDone) {
+          setShowGuide(true);
         }
       } catch (error) {
         console.error('[pm-cockpit] restore failed', error);
@@ -114,6 +154,17 @@ export default function App({ context }: AppProps) {
 
     return () => window.clearTimeout(timer);
   }, [state, context]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (menuRef.current && !event.composedPath().includes(menuRef.current)) {
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => document.removeEventListener('pointerdown', onPointerDown);
+  }, [menuOpen]);
 
   const update: Updater = (updater) => {
     setState((prev) => (prev ? { ...updater(prev), updatedAt: new Date().toISOString() } : prev));
@@ -163,18 +214,38 @@ export default function App({ context }: AppProps) {
     }
   }
 
+  async function closeGuide() {
+    setShowGuide(false);
+    try {
+      await context.storage.save(UI_STORAGE_KEY, { onboardingDone: true }, STORAGE_VERSION);
+    } catch (error) {
+      console.error('[pm-cockpit] failed to save guide state', error);
+    }
+  }
+
   return (
     <div className="pm-app">
       <header className="pm-header">
         <div className="pm-header-main">
-          <input
-            className="pm-title-input"
-            aria-label="Project name"
-            value={state.projectName}
-            onChange={(event) =>
-              update((prev) => ({ ...prev, projectName: event.target.value }))
-            }
-          />
+          {editingTitle ? (
+            <input
+              className="pm-title-input"
+              aria-label="Project name"
+              autoFocus
+              value={state.projectName}
+              onChange={(event) =>
+                update((prev) => ({ ...prev, projectName: event.target.value }))
+              }
+              onBlur={() => setEditingTitle(false)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') setEditingTitle(false);
+              }}
+            />
+          ) : (
+            <h1 className="pm-title" title="點擊改名" onClick={() => setEditingTitle(true)}>
+              {state.projectName}
+            </h1>
+          )}
           <div className="pm-sub">
             {nextGate ? (
               <>
@@ -191,17 +262,54 @@ export default function App({ context }: AppProps) {
           <span className={`pm-rag-badge pm-rag-${overall}`} title="Overall RAG">
             {RAG_EMOJI[overall]} {overall.toUpperCase()}
           </span>
-          <div className="pm-toolbar">
-            <button type="button" className="pm-btn" onClick={exportJson}>
-              匯出 JSON
-            </button>
+          <div className="pm-menu-wrap" ref={menuRef}>
             <button
               type="button"
-              className="pm-btn"
-              onClick={() => importInputRef.current?.click()}
+              className="pm-btn pm-btn-icon"
+              aria-label="更多選項"
+              aria-haspopup="menu"
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((open) => !open)}
             >
-              匯入 JSON
+              ⋯
             </button>
+            {menuOpen && (
+              <div className="pm-menu-pop" role="menu">
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="pm-menu-item"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setShowGuide(true);
+                  }}
+                >
+                  使用指南
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="pm-menu-item"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    exportJson();
+                  }}
+                >
+                  匯出 JSON
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="pm-menu-item"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    importInputRef.current?.click();
+                  }}
+                >
+                  匯入 JSON
+                </button>
+              </div>
+            )}
             <input
               ref={importInputRef}
               type="file"
@@ -239,6 +347,9 @@ export default function App({ context }: AppProps) {
         ))}
       </nav>
 
+      <div className="pm-tab-hint">{TAB_HINTS[tab]}</div>
+      <RagLegend />
+
       {notice && (
         <div className="pm-notice" onClick={() => setNotice('')}>
           {notice}
@@ -251,6 +362,8 @@ export default function App({ context }: AppProps) {
         {tab === 'raid' && <RaidTab state={state} update={update} />}
         {tab === 'report' && <ReportTab state={state} update={update} today={today} />}
       </main>
+
+      {showGuide && <OnboardingGuide onClose={() => void closeGuide()} />}
     </div>
   );
 }
@@ -586,21 +699,28 @@ function GatesTab({
     <section>
       <div className="pm-section-head">
         <h2>Gates / Milestones</h2>
-        <label className="pm-inline-field">
-          <span>過期 threshold（日）</span>
-          <input
-            type="number"
-            min={1}
-            max={60}
-            value={threshold}
-            onChange={(event) => {
-              const value = Number(event.target.value);
-              if (Number.isFinite(value) && value > 0) {
-                update((prev) => ({ ...prev, ragThresholdDays: Math.round(value) }));
-              }
-            }}
-          />
-        </label>
+        <details className="pm-disclosure">
+          <summary className="pm-btn pm-btn-icon" title="設定" aria-label="設定">
+            ⋯
+          </summary>
+          <div className="pm-disclosure-body">
+            <label className="pm-inline-field">
+              <span>過期 threshold（日）</span>
+              <input
+                type="number"
+                min={1}
+                max={60}
+                value={threshold}
+                onChange={(event) => {
+                  const value = Number(event.target.value);
+                  if (Number.isFinite(value) && value > 0) {
+                    update((prev) => ({ ...prev, ragThresholdDays: Math.round(value) }));
+                  }
+                }}
+              />
+            </label>
+          </div>
+        </details>
       </div>
 
       <div className="pm-gates">
@@ -1150,6 +1270,70 @@ function ReportTab({
 /* -------------------------------------------------------------------------- */
 /* Shared                                                                      */
 /* -------------------------------------------------------------------------- */
+
+function RagLegend() {
+  return (
+    <div className="pm-legend" aria-label="RAG legend">
+      <span>
+        <span className="pm-rag-green">🟢</span> 按計劃
+      </span>
+      <span>
+        <span className="pm-rag-amber">🟡</span> 需注意（at risk / 過期 ≤ threshold）
+      </span>
+      <span>
+        <span className="pm-rag-red">🔴</span> 有風險（blocked / 過期 &gt; threshold）
+      </span>
+    </div>
+  );
+}
+
+function OnboardingGuide({ onClose }: { onClose: () => void }) {
+  const [step, setStep] = useState(0);
+  const last = step === GUIDE_STEPS.length - 1;
+  const current = GUIDE_STEPS[step];
+
+  return (
+    <div className="pm-modal-backdrop">
+      <div
+        className="pm-modal pm-guide"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="pm-guide-title"
+      >
+        <div className="pm-guide-steps" aria-hidden="true">
+          {GUIDE_STEPS.map((_, index) => (
+            <span key={index} className={`pm-guide-dot ${index === step ? 'is-active' : ''}`} />
+          ))}
+        </div>
+        <h3 id="pm-guide-title">{current.title}</h3>
+        <p className="pm-guide-body">{current.body}</p>
+        <div className="pm-modal-actions">
+          <button type="button" className="pm-btn" onClick={onClose}>
+            跳過
+          </button>
+          {step > 0 && (
+            <button type="button" className="pm-btn" onClick={() => setStep((s) => s - 1)}>
+              上一步
+            </button>
+          )}
+          {last ? (
+            <button type="button" className="pm-btn pm-btn-primary" onClick={onClose}>
+              開始使用
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="pm-btn pm-btn-primary"
+              onClick={() => setStep((s) => s + 1)}
+            >
+              下一步
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function Modal({
   title,

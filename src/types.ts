@@ -2,6 +2,7 @@ export const PLUGIN_ID = 'pm-cockpit';
 export const PLUGIN_ROOT_ID = `plugin-${PLUGIN_ID}`;
 export const STORAGE_KEY = 'state';
 export const STORAGE_VERSION = '1.0.0';
+export const UI_STORAGE_KEY = 'ui';
 
 export type Status = 'not_started' | 'on_track' | 'at_risk' | 'blocked' | 'done';
 export type Rag = 'green' | 'amber' | 'red';

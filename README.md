@@ -51,6 +51,16 @@ https://raw.githubusercontent.com/fatkin1012/Orbit-PMCockpit/main/dist/plugin.js
 https://cdn.jsdelivr.net/gh/fatkin1012/Orbit-PMCockpit@main/dist/plugin.js
 ```
 
+## v1.1 UI 更新
+
+- **首次使用引導**：第一次開啟有 5 步 guide（可隨時喺「⋯」→ 使用指南重看）
+- **每個 tab 一句說明** + **RAG legend**（🟢 按計劃 / 🟡 需注意 / 🔴 有風險）
+- **簡化介面**：
+  - ✎ / ✕ 平時收埋，hover（或 focus）才顯示
+  - 匯出／匯入 JSON 同使用指南收埋入 header「⋯」menu
+  - Gate 過期 threshold 收埋入 Gates tab「⋯」
+  - Project 名平時係標題，click 才改名
+
 ## 首次啟動
 
 會自動預載：
